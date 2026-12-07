@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnhsTarot · Bản demo thiết kế</title>
+<meta name="theme-color" content="#0a0908">
+<link rel="preload" href="../src/main/resources/static/fonts/playfair-display-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<style>
+@property --bg   { syntax: "<color>"; inherits: true; initial-value: #3a2f0c; }
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #7d6618; }
+
+html, body { background: #0a0908; color: #ece4d2; }
+:root {
+  --base: #0a0908;
+  --fg: 236 228 210;
+  --ink: rgb(var(--fg));
+  --ink-80: rgb(var(--fg) / .8);
+  --ink-60: rgb(var(--fg) / .64);
+  --ink-40: rgb(var(--fg) / .44);
+  --line: rgb(var(--fg) / .14);
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --out: cubic-bezier(.22, 1, .36, 1);
+  --std: cubic-bezier(.4, 0, .2, 1);
+  --pad: clamp(20px, 4.5vw, 72px);
+}
+* { box-sizing: border-box; }
+::selection { background: rgb(var(--fg) / .22); }
+body { margin: 0; font: 400 16px/1.6 var(--sans); letter-spacing: -.005em; overflow-x: clip;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; border-radius: 999px; }
+.js [data-in] { opacity: 0; }
+
+/* Hạt giấy: gom video/ảnh và giao diện về cùng một chất liệu */
+.grain { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- Nav: một chất liệu kính cho mọi thứ nổi ---------- */
+.glass { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12);
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); }
+.nav { position: fixed; z-index: 30; top: 18px; left: var(--pad); right: var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.logo { font: 400 24px/1 var(--serif); letter-spacing: -.03em; display: inline-flex; align-items: flex-start; gap: 4px; }
+.logo sup { font: 400 11px/1 var(--sans); color: var(--ink-60); margin-top: 2px; }
+.nav-pill { display: flex; gap: 4px; padding: 5px; border-radius: 999px; }
+.nav-pill a { padding: 9px 18px; border-radius: 999px; font: 500 14px var(--sans); color: var(--ink-80); transition: background .2s var(--std), color .2s var(--std); }
+.nav-pill a:hover { background: rgb(255 255 255 / .1); color: var(--ink); }
+.nav-pill a.on { background: rgb(255 255 255 / .16); color: var(--ink); }
+
+/* ---------- Nút: viên đặc + mũi tên trong vòng tròn ---------- */
+.btn { display: inline-flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 6px 6px 24px; border-radius: 999px;
+  background: var(--ink); color: #14110d; font: 500 14px var(--sans); border: 0; cursor: pointer; transition: transform .2s var(--std); }
+.btn .arrow { width: 34px; height: 34px; border-radius: 50%; background: #14110d; color: var(--ink); display: grid; place-items: center; transition: transform .3s var(--out); }
+.btn:hover .arrow { transform: translateX(2px) rotate(-45deg); }
+.btn:active { transform: scale(.97); }
+.btn-sm { min-height: 42px; padding: 0 22px; }
+.btn-ghost { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font: 500 14px var(--sans); color: var(--ink-80); transition: background .2s var(--std), color .2s var(--std); }
+.btn-ghost:hover { background: rgb(255 255 255 / .1); color: var(--ink); }
+
+/* ---------- Hero: nền đổi màu theo lá bài ---------- */
+.hero { --bg: #3a2f0c; --glow: #7d6618; position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden;
+  background: var(--bg); transition: --bg 1.1s var(--std), --glow 1.1s var(--std); display: grid; align-items: center; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 70% at 72% 52%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 72%); }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; pointer-events: none; background: linear-gradient(transparent, var(--base)); }
+.hero-in { position: relative; z-index: 2; width: 100%; max-width: 1360px; margin: 0 auto; padding: 120px var(--pad) 88px;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+.eyebrow { font: 500 12px var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-60); margin: 0; display: flex; align-items: center; gap: 12px; }
+.eyebrow::before { content: ""; width: 32px; height: 1px; background: currentColor; opacity: .6; }
+h1 { font: 400 clamp(40px, 4.9vw, 76px)/.98 var(--serif); letter-spacing: -.035em; margin: 22px 0 0; }
+h1 span { display: block; white-space: nowrap; }
+h1 em { font-style: italic; color: var(--ink-60); }
+.sub { max-width: 28rem; margin: 24px 0 0; color: var(--ink-80); font-size: 17px; line-height: 1.55; }
+.cta { display: flex; align-items: center; gap: 10px; margin-top: 34px; flex-wrap: wrap; }
+
+.stage { position: relative; display: grid; justify-items: center; gap: 22px; }
+.deck { position: relative; height: clamp(340px, 58vh, 560px); aspect-ratio: 640 / 1103; perspective: 1400px; }
+.tilt { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s var(--out); will-change: transform; }
+.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; opacity: 0; transform: translateX(36px) scale(.96) rotate(1.5deg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / .25), 0 40px 90px rgb(0 0 0 / .45); transition: opacity .9s var(--std), transform 1.1s var(--out); }
+.slide.is-on { opacity: 1; transform: none; }
+.slide.is-off { transform: translateX(-36px) scale(.96) rotate(-1.5deg); }
+.caption { display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.caption-text { display: flex; align-items: baseline; gap: 12px; min-width: 15rem; justify-content: center; }
+.caption-no { font: italic 400 18px var(--serif); color: var(--ink-60); }
+.caption-name { font: 400 26px/1.1 var(--serif); letter-spacing: -.02em; }
+.round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; transition: background .2s var(--std), transform .2s var(--std); }
+.round:hover { background: rgb(255 255 255 / .14); }
+.round:active { transform: scale(.95); }
+.thumbs { display: flex; gap: 8px; }
+.thumb { width: 34px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; opacity: .5; transition: opacity .3s var(--std), transform .3s var(--out); position: relative; }
+.thumb img { width: 100%; border-radius: 3px; }
+.thumb:hover { opacity: .85; }
+.thumb.is-on { opacity: 1; transform: translateY(-4px); }
+.thumb.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 2px; border-radius: 2px; background: var(--ink); }
+
+/* ---------- Các phần bên dưới ---------- */
+section { padding: 0 var(--pad); }
+.wrap { max-width: 1200px; margin: 0 auto; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.sec-title { font: 400 clamp(32px, 3.8vw, 52px)/1 var(--serif); letter-spacing: -.03em; margin: 12px 0 0; }
+.sec-title em { font-style: italic; color: var(--ink-60); }
+.lib { padding-top: clamp(72px, 10vw, 128px); }
+.rail { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x proximity; padding: 36px var(--pad) 28px; margin: 0 calc(var(--pad) * -1); scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.tile { flex: none; width: clamp(132px, 14vw, 172px); scroll-snap-align: start; }
+.tile-img { aspect-ratio: 300 / 517; border-radius: 6px; overflow: hidden; background: #14110d; box-shadow: 0 4px 14px rgb(0 0 0 / .3); transition: transform .5s var(--out); }
+.tile-img img { width: 100%; height: 100%; object-fit: cover; }
+.tile:hover .tile-img { transform: translateY(-8px); }
+.tile-meta { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; }
+.tile-no { font: italic 400 14px var(--serif); color: var(--ink-40); min-width: 1.8em; }
+.tile-name { font: 400 17px/1.25 var(--serif); letter-spacing: -.01em; }
+
+.how { padding-top: clamp(72px, 10vw, 128px); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0 56px; margin-top: 48px; }
+.step { padding: 28px 0 8px; border-top: 1px solid var(--line); }
+.step-no { font: 300 clamp(56px, 6vw, 88px)/.9 var(--serif); letter-spacing: -.04em; color: var(--ink-40); }
+.step h3 { font: 400 26px/1.15 var(--serif); letter-spacing: -.02em; margin: 24px 0 10px; }
+.step p { margin: 0; color: var(--ink-60); max-width: 22rem; }
+
+.end { padding: clamp(88px, 12vw, 160px) var(--pad); text-align: center; }
+.end h2 { font: 400 clamp(36px, 5vw, 72px)/1 var(--serif); letter-spacing: -.035em; margin: 0 auto; max-width: 14em; }
+.end h2 em { font-style: italic; color: var(--ink-60); }
+.end .cta { justify-content: center; }
+footer { border-top: 1px solid var(--line); padding: 28px var(--pad); color: var(--ink-40); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+[data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--out), transform .9s var(--out); }
+[data-reveal].seen { opacity: 1; transform: none; }
+.no-js [data-reveal] { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .nav-pill { display: none; }
+  .hero-in { grid-template-columns: 1fr; padding-top: 104px; padding-bottom: 72px; gap: 40px; }
+  h1 span { white-space: normal; }
+  .deck { height: clamp(300px, 52vh, 460px); }
+  .cta .btn, .cta .btn-ghost { flex: 1 1 auto; justify-content: center; }
+  .caption-text { min-width: 0; }
+}
+@media (max-height: 740px) and (min-width: 901px) { .deck { height: 52vh; } h1 { font-size: clamp(36px, 4.2vw, 62px); } }
+@media (hover: none) { .tilt { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  .js [data-in], [data-reveal] { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<nav class="nav" aria-label="Điều hướng chính" data-in>
+  <a class="logo" href="#top" aria-label="AnhsTarot">AnhsTarot<sup aria-hidden="true">✦</sup></a>
+  <div class="nav-pill glass">
+    <a class="on" href="#top">Bói Tarot</a>
+    <a href="#thu-vien">Bộ bài 78 lá</a>
+    <a href="#cach-xem">Cách xem</a>
+  </div>
+  <a class="btn btn-sm" href="#top">Rút bài</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-in">
+    <div>
+      <p class="eyebrow" data-in>Tarot Rider–Waite · 78 lá</p>
+      <h1 data-in><span>Hỏi điều</span><span>bạn đang nghĩ,</span><span>để <em>lá bài</em> trả lời.</span></h1>
+      <p class="sub" data-in>Đặt câu hỏi, rút bài và đọc ý nghĩa xuôi, ngược của từng lá theo tình yêu, sự nghiệp và tài chính.</p>
+      <div class="cta" data-in>
+        <a class="btn" href="#top">Rút bài<span class="arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn-ghost" href="#thu-vien">Xem 78 lá</a>
+      </div>
+    </div>
+
+    <div class="stage" data-in>
+      <div class="deck" id="deck">
+        <div class="tilt" id="tilt">
+          <img class="slide is-on" src="../src/main/resources/static/deck/00_Fool.jpg" alt="Kẻ Ngốc" width="640" height="1103" fetchpriority="high">
+          <img class="slide" src="../src/main/resources/static/deck/01_Magician.jpg" alt="Ảo Thuật Gia" width="640" height="1103" loading="lazy">
+          <img class="slide" src="../src/main/resources/static/deck/03_Empress.jpg" alt="Hoàng Hậu" width="640" height="1103" loading="lazy">
+          <img class="slide" src="../src/main/resources/static/deck/07_Chariot.jpg" alt="Cỗ Xe" width="640" height="1103" loading="lazy">
+          <img class="slide" src="../src/main/resources/static/deck/10_Wheel_of_Fortune.jpg" alt="Vòng Quay May Mắn" width="640" height="1103" loading="lazy">
+          <img class="slide" src="../src/main/resources/static/deck/17_Star.jpg" alt="Ngôi Sao" width="640" height="1103" loading="lazy">
+          <img class="slide" src="../src/main/resources/static/deck/18_Moon.jpg" alt="Mặt Trăng" width="640" height="1103" loading="lazy">
+          <img class="slide" src="../src/main/resources/static/deck/19_Sun.jpg" alt="Mặt Trời" width="640" height="1103" loading="lazy">
+        </div>
+      </div>
+      <div class="caption">
+        <button class="round glass" type="button" id="prev" aria-label="Lá trước"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="caption-text" aria-live="polite"><span class="caption-no" id="cap-no">0</span><span class="caption-name" id="cap-name">Kẻ Ngốc</span></div>
+        <button class="round glass" type="button" id="next" aria-label="Lá sau"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="thumbs" role="group" aria-label="Chọn lá">
+          <button class="thumb is-on" type="button" aria-label="0. Kẻ Ngốc" data-i="0"><img src="../src/main/resources/static/deck/thumb/00_Fool.jpg" alt="" width="300" height="517"></button>
+          <button class="thumb" type="button" aria-label="I. Ảo Thuật Gia" data-i="1"><img src="../src/main/resources/static/deck/thumb/01_Magician.jpg" alt="" width="300" height="517"></button>
+          <button class="thumb" type="button" aria-label="III. Hoàng Hậu" data-i="2"><img src="../src/main/resources/static/deck/thumb/03_Empress.jpg" alt="" width="300" height="517"></button>
+          <button class="thumb" type="button" aria-label="VII. Cỗ Xe" data-i="3"><img src="../src/main/resources/static/deck/thumb/07_Chariot.jpg" alt="" width="300" height="517"></button>
+          <button class="thumb" type="button" aria-label="X. Vòng Quay May Mắn" data-i="4"><img src="../src/main/resources/static/deck/thumb/10_Wheel_of_Fortune.jpg" alt="" width="300" height="517"></button>
+          <button class="thumb" type="button" aria-label="XVII. Ngôi Sao" data-i="5"><img src="../src/main/resources/static/deck/thumb/17_Star.jpg" alt="" width="300" height="517"></button>
+          <button class="thumb" type="button" aria-label="XVIII. Mặt Trăng" data-i="6"><img src="../src/main/resources/static/deck/thumb/18_Moon.jpg" alt="" width="300" height="517"></button>
+          <button class="thumb" type="button" aria-label="XIX. Mặt Trời" data-i="7"><img src="../src/main/resources/static/deck/thumb/19_Sun.jpg" alt="" width="300" height="517"></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="lib" id="thu-vien">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div><p class="eyebrow">Thư viện</p><h2 class="sec-title">22 lá <em>Ẩn chính</em></h2></div>
+      <a class="btn-ghost" href="#thu-vien">Xem cả 78 lá →</a>
+    </div>
+  </div>
+  <div class="rail" data-reveal>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/00_Fool.jpg" alt="Kẻ Ngốc" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">0</span><span class="tile-name">Kẻ Ngốc</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/01_Magician.jpg" alt="Ảo Thuật Gia" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">I</span><span class="tile-name">Ảo Thuật Gia</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/02_High_Priestess.jpg" alt="Nữ Tư Tế Tối Cao" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">II</span><span class="tile-name">Nữ Tư Tế Tối Cao</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/03_Empress.jpg" alt="Hoàng Hậu" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">III</span><span class="tile-name">Hoàng Hậu</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/04_Emperor.jpg" alt="Hoàng Đế" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">IV</span><span class="tile-name">Hoàng Đế</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/05_Hierophant.jpg" alt="Giáo Hoàng" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">V</span><span class="tile-name">Giáo Hoàng</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/06_Lovers.jpg" alt="Cặp Tình Nhân" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">VI</span><span class="tile-name">Cặp Tình Nhân</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/07_Chariot.jpg" alt="Cỗ Xe" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">VII</span><span class="tile-name">Cỗ Xe</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/08_Strength.jpg" alt="Sức Mạnh" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">VIII</span><span class="tile-name">Sức Mạnh</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/09_Hermit.jpg" alt="Ẩn Sĩ" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">IX</span><span class="tile-name">Ẩn Sĩ</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/10_Wheel_of_Fortune.jpg" alt="Vòng Quay May Mắn" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">X</span><span class="tile-name">Vòng Quay May Mắn</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/11_Justice.jpg" alt="Công Lý" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XI</span><span class="tile-name">Công Lý</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/12_Hanged_Man.jpg" alt="Người Treo Ngược" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XII</span><span class="tile-name">Người Treo Ngược</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/13_Death.jpg" alt="Tử Thần" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XIII</span><span class="tile-name">Tử Thần</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/14_Temperance.jpg" alt="Tiết Chế" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XIV</span><span class="tile-name">Tiết Chế</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/15_Devil.jpg" alt="Ác Quỷ" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XV</span><span class="tile-name">Ác Quỷ</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/16_Tower.jpg" alt="Tháp" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XVI</span><span class="tile-name">Tháp</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/17_Star.jpg" alt="Ngôi Sao" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XVII</span><span class="tile-name">Ngôi Sao</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/18_Moon.jpg" alt="Mặt Trăng" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XVIII</span><span class="tile-name">Mặt Trăng</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/19_Sun.jpg" alt="Mặt Trời" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XIX</span><span class="tile-name">Mặt Trời</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/20_Judgement.jpg" alt="Phán Quyết" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XX</span><span class="tile-name">Phán Quyết</span></div></article>
+        <article class="tile"><div class="tile-img"><img src="../src/main/resources/static/deck/thumb/21_World.jpg" alt="Thế Giới" loading="lazy" width="300" height="517"></div>
+          <div class="tile-meta"><span class="tile-no">XXI</span><span class="tile-name">Thế Giới</span></div></article>
+  </div>
+</section>
+
+<section class="how" id="cach-xem">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div><p class="eyebrow">Cách xem</p><h2 class="sec-title">Ba bước, <em>vài phút</em></h2></div>
+    </div>
+    <div class="steps">
+      <div class="step" data-reveal><div class="step-no">01</div><h3>Hỏi</h3><p>Viết câu hỏi thật cụ thể và chọn chủ đề: tình yêu, sự nghiệp, tài chính hoặc tổng quát.</p></div>
+      <div class="step" data-reveal style="transition-delay:.1s"><div class="step-no">02</div><h3>Chọn lá</h3><p>Chọn 1, 3 hoặc 5 lá. Mỗi lá có thể ra xuôi hoặc ngược.</p></div>
+      <div class="step" data-reveal style="transition-delay:.2s"><div class="step-no">03</div><h3>Đọc ý nghĩa</h3><p>Xem ý nghĩa từng lá và thông điệp tổng hợp cho đúng câu hỏi của bạn.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <h2 data-reveal>Sẵn sàng với <em>câu hỏi</em> của bạn?</h2>
+  <div class="cta" data-reveal style="margin-top:36px">
+    <a class="btn" href="#top">Rút bài<span class="arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 AnhsTarot</span>
+  <span>Tranh bài Rider–Waite (1909) của Pamela Colman Smith. Nội dung mang tính tham khảo.</span>
+</footer>
+
+<div class="grain" aria-hidden="true"></div>
+
+<script>
+(function () {
+  var cards = [{"name": "Kẻ Ngốc", "no": "0", "bg": "#3a2f0c", "glow": "#7d6618"}, {"name": "Ảo Thuật Gia", "no": "I", "bg": "#3a1210", "glow": "#7c2a22"}, {"name": "Hoàng Hậu", "no": "III", "bg": "#10301c", "glow": "#25643c"}, {"name": "Cỗ Xe", "no": "VII", "bg": "#112340", "glow": "#25498a"}, {"name": "Vòng Quay May Mắn", "no": "X", "bg": "#0f3236", "glow": "#1f6a72"}, {"name": "Ngôi Sao", "no": "XVII", "bg": "#0f1f3d", "glow": "#22407c"}, {"name": "Mặt Trăng", "no": "XVIII", "bg": "#1a2a33", "glow": "#3e5f70"}, {"name": "Mặt Trời", "no": "XIX", "bg": "#3d2208", "glow": "#8a4d14"}];
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hero = document.querySelector('.hero');
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var thumbs = [].slice.call(document.querySelectorAll('.thumb'));
+  var capNo = document.getElementById('cap-no'), capName = document.getElementById('cap-name');
+  var cur = 0, timer = null, paused = false;
+
+  function go(n) {
+    var next = (n + cards.length) % cards.length;
+    if (next === cur) return;
+    slides[cur].classList.remove('is-on'); slides[cur].classList.add('is-off');
+    var old = slides[cur];
+    setTimeout(function () { old.classList.remove('is-off'); }, 1100);
+    cur = next;
+    slides[cur].classList.remove('is-off'); slides[cur].classList.add('is-on');
+    thumbs.forEach(function (t, i) { t.classList.toggle('is-on', i === cur); });
+    hero.style.setProperty('--bg', cards[cur].bg);
+    hero.style.setProperty('--glow', cards[cur].glow);
+    capNo.textContent = cards[cur].no; capName.textContent = cards[cur].name;
+  }
+  function start() { if (reduce) return; stop(); timer = setInterval(function () { if (!paused && !document.hidden) go(cur + 1); }, 5600); }
+  function stop() { if (timer) clearInterval(timer); }
+  function manual(n) { go(n); start(); }
+
+  document.getElementById('prev').addEventListener('click', function () { manual(cur - 1); });
+  document.getElementById('next').addEventListener('click', function () { manual(cur + 1); });
+  thumbs.forEach(function (t) { t.addEventListener('click', function () { manual(+t.dataset.i); }); });
+  var stage = document.querySelector('.stage');
+  stage.addEventListener('mouseenter', function () { paused = true; });
+  stage.addEventListener('mouseleave', function () { paused = false; });
+  stage.addEventListener('focusin', function () { paused = true; });
+  stage.addEventListener('focusout', function () { paused = false; });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') manual(cur + 1);
+    if (e.key === 'ArrowLeft') manual(cur - 1);
+  });
+  start();
+
+  // Nghiêng nhẹ theo con trỏ (chỉ khi có chuột)
+  var tilt = document.getElementById('tilt'), deck = document.getElementById('deck');
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    deck.addEventListener('mousemove', function (e) {
+      var r = deck.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      tilt.style.transform = 'rotateY(' + (x * 9) + 'deg) rotateX(' + (-y * 7) + 'deg)';
+    });
+    deck.addEventListener('mouseleave', function () { tilt.style.transform = ''; });
+  }
+
+  // Vào trang: nav → eyebrow → tiêu đề → mô tả → nút → lá bài (mờ + nét dần)
+  document.querySelectorAll('[data-in]').forEach(function (el, i) {
+    if (reduce) { el.style.opacity = 1; return; }
+    var fromY = el.classList.contains('nav') ? '-16px' : '26px';
+    el.animate(
+      [{ opacity: 0, transform: 'translateY(' + fromY + ')', filter: 'blur(10px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+      { duration: 900, delay: 80 + i * 110, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+  });
+
+  // Các mục bên dưới hiện dần khi cuộn, một lần
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+  }, { threshold: .15 });
+  document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+
+  // Fail-safe: nếu có gì hỏng, vẫn hiện nội dung
+  setTimeout(function () {
+    document.querySelectorAll('[data-in]').forEach(function (el) { if (getComputedStyle(el).opacity === '0') el.style.opacity = 1; });
+  }, 2800);
+})();
+</script>
+</body>
+</html>

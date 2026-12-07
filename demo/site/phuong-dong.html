@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương Đông · AnhsTarot</title>
+<meta name="theme-color" content="#0b0c0b">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-page="dong">
+<main class="wrap page-top">
+  <p class="eyebrow" data-in>Phương Đông</p>
+  <h1 class="h-xl" style="margin-top:16px;max-width:12em" data-in>Mệnh lý <em>theo Can Chi.</em></h1>
+  <div class="tabs" role="tablist" aria-label="Chọn loại xem" style="margin-top:40px" data-in>
+    <button class="tab" role="tab" data-t="tuvi">Tử vi đẩu số</button>
+    <button class="tab" role="tab" data-t="batu">Bát tự</button>
+    <button class="tab" role="tab" data-t="vantrinh">Vận trình 10 năm</button>
+    <button class="tab" role="tab" data-t="ngaycuoi">Xem ngày cưới</button>
+  </div>
+  <section class="pane" id="tuvi"><p class="lede">Lập lá số 12 cung từ ngày giờ sinh: cung Mệnh, cung Thân, 14 chính tinh và các phụ tinh.</p><form class="panel pform" id="f-tuvi" data-p="tuvi" novalidate style="display:grid;gap:20px;margin-top:28px;max-width:760px">
+      <div class="row2"><div class="field"><label for="tuvi-name">Họ tên (không bắt buộc)</label><input id="tuvi-name" type="text" autocomplete="off" placeholder="Nguyễn Văn A"></div>
+      <div class="field"><label for="tuvi-gender">Giới tính</label><select id="tuvi-gender"><option value="male">Nam</option><option value="female">Nữ</option></select></div></div><div class="row2"><div class="field"><label for="tuvi-date">Ngày sinh (dương lịch)</label><input id="tuvi-date" type="date" required></div>
+      <div class="field"><label for="tuvi-hour">Giờ sinh</label><select id="tuvi-hour"><option value="0">Tý (23h–1h)</option><option value="1">Sửu (1h–3h)</option><option value="2">Dần (3h–5h)</option><option value="3">Mão (5h–7h)</option><option value="4">Thìn (7h–9h)</option><option value="5">Tỵ (9h–11h)</option><option value="6">Ngọ (11h–13h)</option><option value="7">Mùi (13h–15h)</option><option value="8">Thân (15h–17h)</option><option value="9">Dậu (17h–19h)</option><option value="10">Tuất (19h–21h)</option><option value="11">Hợi (21h–23h)</option></select></div></div>
+      <div class="field"><label for="tuvi-q">Điều bạn quan tâm (không bắt buộc)</label><input id="tuvi-q" type="text" placeholder="VD: công việc năm tới"></div>
+      <p class="err" role="alert"></p>
+      <div><button class="btn" type="submit">Lập lá số <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+    </form>
+    <div class="result" id="r-tuvi" style="margin-top:24px;max-width:760px"></div></section>
+  <section class="pane" id="batu"><p class="lede">Từ ngày giờ sinh ra bốn trụ Năm, Tháng, Ngày, Giờ, đếm ngũ hành và xét thân vượng hay nhược.</p><form class="panel pform" id="f-batu" data-p="batu" novalidate style="display:grid;gap:20px;margin-top:28px;max-width:760px">
+      <div class="row2"><div class="field"><label for="batu-name">Họ tên (không bắt buộc)</label><input id="batu-name" type="text" autocomplete="off" placeholder="Nguyễn Văn A"></div>
+      <div class="field"><label for="batu-gender">Giới tính</label><select id="batu-gender"><option value="male">Nam</option><option value="female">Nữ</option></select></div></div><div class="row2"><div class="field"><label for="batu-date">Ngày sinh (dương lịch)</label><input id="batu-date" type="date" required></div>
+      <div class="field"><label for="batu-hour">Giờ sinh</label><select id="batu-hour"><option value="">Không rõ giờ sinh</option><option value="0">Tý (23h–1h)</option><option value="1">Sửu (1h–3h)</option><option value="2">Dần (3h–5h)</option><option value="3">Mão (5h–7h)</option><option value="4">Thìn (7h–9h)</option><option value="5">Tỵ (9h–11h)</option><option value="6">Ngọ (11h–13h)</option><option value="7">Mùi (13h–15h)</option><option value="8">Thân (15h–17h)</option><option value="9">Dậu (17h–19h)</option><option value="10">Tuất (19h–21h)</option><option value="11">Hợi (21h–23h)</option></select></div></div>
+      <p class="err" role="alert"></p>
+      <div><button class="btn" type="submit">Xem bát tự <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+    </form>
+    <div class="result" id="r-batu" style="margin-top:24px;max-width:760px"></div></section>
+  <section class="pane" id="vantrinh"><p class="lede">Đại vận 10 năm hiện tại của bạn và quan hệ Thập Thần với bản mệnh.</p><form class="panel pform" id="f-vantrinh" data-p="vantrinh" novalidate style="display:grid;gap:20px;margin-top:28px;max-width:760px">
+      <div class="row2"><div class="field"><label for="vantrinh-name">Họ tên (không bắt buộc)</label><input id="vantrinh-name" type="text" autocomplete="off" placeholder="Nguyễn Văn A"></div>
+      <div class="field"><label for="vantrinh-gender">Giới tính</label><select id="vantrinh-gender"><option value="male">Nam</option><option value="female">Nữ</option></select></div></div><div class="field"><label for="vantrinh-date">Ngày sinh (dương lịch)</label><input id="vantrinh-date" type="date" required></div>
+      <p class="err" role="alert"></p>
+      <div><button class="btn" type="submit">Xem vận trình 10 năm <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+    </form>
+    <div class="result" id="r-vantrinh" style="margin-top:24px;max-width:760px"></div></section>
+  <section class="pane" id="ngaycuoi"><p class="lede">Quét một khoảng ngày, bỏ những ngày Tam Nương, Nguyệt Kỵ và xung tuổi, ưu tiên ngày Hoàng Đạo.</p><form class="panel pform" id="f-ngaycuoi" data-p="ngaycuoi" novalidate style="display:grid;gap:20px;margin-top:28px;max-width:760px">
+      <div class="row2"><div class="field"><label for="nc-g">Chú rể</label><input id="nc-g" type="text" placeholder="Tên chú rể"></div><div class="field"><label for="nc-gd">Ngày sinh chú rể</label><input id="nc-gd" type="date" required></div></div>
+      <div class="row2"><div class="field"><label for="nc-b">Cô dâu</label><input id="nc-b" type="text" placeholder="Tên cô dâu"></div><div class="field"><label for="nc-bd">Ngày sinh cô dâu</label><input id="nc-bd" type="date" required></div></div>
+      <div class="row2"><div class="field"><label for="nc-from">Từ ngày</label><input id="nc-from" type="date" required></div><div class="field"><label for="nc-to">Đến ngày (tối đa 180 ngày)</label><input id="nc-to" type="date" required></div></div>
+      <p class="err" role="alert"></p>
+      <div><button class="btn" type="submit">Tìm ngày đẹp <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+    </form>
+    <div class="result" id="r-ngaycuoi" style="margin-top:24px;max-width:760px"></div></section>
+</main>
+<script src="shell.js"></script>
+<script>
+const NAMES = { tuvi: 'Tử vi đẩu số', batu: 'Bát tự', vantrinh: 'Vận trình 10 năm', ngaycuoi: 'Xem ngày cưới' };
+const WHAT = {
+  tuvi: 'Lá số 12 cung (cung Mệnh, cung Thân, chính tinh, phụ tinh), kèm cảnh 3D đĩa 12 cung và phần luận giải.',
+  batu: 'Bốn trụ Can Chi, bảng đếm ngũ hành, trạng thái Nhật chủ vượng hay nhược, kèm cảnh 3D bốn cột đá.',
+  vantrinh: 'Đại vận hiện tại, quan hệ Thập Thần, dòng thời gian 8 đại vận, kèm cảnh 3D con đường tám chặng.',
+  ngaycuoi: 'Danh sách các ngày đẹp trong khoảng đã chọn, kèm lịch âm và Can Chi từng ngày, cảnh 3D vòng lịch.',
+};
+const panes = [...document.querySelectorAll('.pane')], tabs = [...document.querySelectorAll('.tab')];
+function show(id) { if (!NAMES[id]) id = 'tuvi'; panes.forEach((p) => (p.hidden = p.id !== id)); tabs.forEach((t) => t.setAttribute('aria-selected', t.dataset.t === id)); }
+tabs.forEach((t) => t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.dataset.t); show(t.dataset.t); }));
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+const esc = (s) => String(s).replace(/</g, '&lt;');
+document.querySelectorAll('.pform').forEach((f) => f.addEventListener('submit', (e) => {
+  e.preventDefault(); const p = f.dataset.p, err = f.querySelector('.err'), out = document.getElementById('r-' + p); err.textContent = '';
+  const rows = [];
+  const val = (id) => document.getElementById(id).value;
+  if (p === 'ngaycuoi') {
+    const a = val('nc-gd'), b = val('nc-bd'), from = val('nc-from'), to = val('nc-to');
+    if (!a || !b) { err.textContent = 'Vui lòng nhập ngày sinh của cả hai người.'; return; }
+    if (!from || !to) { err.textContent = 'Vui lòng chọn khoảng ngày cần tìm.'; return; }
+    const days = (new Date(to) - new Date(from)) / 864e5;
+    if (days < 0) { err.textContent = 'Ngày kết thúc phải sau ngày bắt đầu.'; return; }
+    if (days > 180) { err.textContent = 'Khoảng ngày tối đa là 180 ngày.'; return; }
+    rows.push(['Chú rể', esc(val('nc-g') || 'Không ghi tên') + ' · ' + a], ['Cô dâu', esc(val('nc-b') || 'Không ghi tên') + ' · ' + b], ['Khoảng ngày', from + ' đến ' + to + ' (' + (days + 1) + ' ngày)']);
+  } else {
+    const d = val(p + '-date');
+    if (!d) { err.textContent = 'Vui lòng nhập ngày sinh.'; return; }
+    rows.push(['Họ tên', esc(val(p + '-name') || 'Không ghi tên')], ['Giới tính', val(p + '-gender') === 'male' ? 'Nam' : 'Nữ'], ['Ngày sinh', d]);
+    const h = document.getElementById(p + '-hour'); if (h) rows.push(['Giờ sinh', h.options[h.selectedIndex].text]);
+  }
+  out.innerHTML = '<div class="panel"><div class="eyebrow">Kết quả · ' + NAMES[p] + '</div><h2 class="h-md" style="margin-top:12px">Đã nhận dữ liệu của bạn</h2><dl class="facts" style="margin-top:20px">' + rows.map((r) => '<div><dt>' + r[0] + '</dt><dd style="font-size:17px">' + r[1] + '</dd></div>').join('') + '</dl><p class="muted" style="margin:22px 0 0;max-width:40rem">Bản demo chưa nối thuật toán tính. Khi hoàn thiện, phần này sẽ hiện: ' + WHAT[p] + '</p></div>';
+  out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}));
+</script>
+</body>
+</html>

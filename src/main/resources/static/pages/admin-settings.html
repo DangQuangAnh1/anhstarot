@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"><title>Cài đặt luận giải · Quản trị AnhsTarot</title></head>
+<body>
+<main>
+  <div class="a-head"><div><h1>Cài đặt luận giải</h1><p>Kết nối OpenAI để website viết bài luận giải cho mỗi lượt bói Tarot. Chưa kết nối thì website dùng bản tóm tắt ghép từ ý nghĩa lá.</p></div></div>
+  <div style="display:grid;gap:14px;max-width:760px">
+    <section class="a-card">
+      <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">
+        <h2 style="margin:0">Trạng thái</h2><span class="badge" id="status">Đang tải…</span>
+      </div>
+      <p class="help" id="stats" style="margin:0"></p>
+    </section>
+    <section class="a-card">
+      <h2>Khóa API OpenAI</h2>
+      <p class="help" style="margin:0 0 16px">Lấy khóa ở platform.openai.com, mục API keys. Khóa được mã hóa khi lưu và không bao giờ hiện lại đầy đủ ở đây.</p>
+      <div class="a-field"><div class="top"><label for="key">Khóa mới</label><span class="help" id="hint" style="margin:0"></span></div>
+        <div class="pw"><input class="a-input" id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…"><button type="button" id="show">Hiện</button></div>
+        <div class="hnt">Để trống nếu muốn giữ khóa đang dùng.</div></div>
+      <div class="a-field"><div class="top"><label for="model">Model</label></div>
+        <input class="a-input" id="model" type="text" spellcheck="false" list="models">
+        <datalist id="models"><option value="gpt-4o"><option value="gpt-4o-mini"><option value="gpt-4.1"><option value="gpt-4.1-mini"></datalist>
+        <div class="hnt">Bản cũ dùng gpt-4o. Model "mini" rẻ hơn nhiều nhưng văn có thể kém hơn.</div></div>
+      <p class="err" id="err" role="alert" style="margin:0 0 12px;color:var(--bad)"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="abtn primary" type="button" id="save">Lưu</button>
+        <button class="abtn" type="button" id="test">Thử kết nối</button>
+        <button class="abtn danger" type="button" id="clear" hidden>Xóa khóa đang dùng</button>
+      </div>
+      <p class="help" id="testmsg" style="margin:14px 0 0" aria-live="polite"></p>
+    </section>
+    <section class="a-card">
+      <h2>Nội dung prompt</h2>
+      <p class="help" style="margin:0">Lời dặn gửi cho model (giọng văn, độ dài, cấu trúc bài) sửa ở mục <a class="alink" href="/admin/content">Nội dung khác › Prompt luận giải</a>.</p>
+    </section>
+  </div>
+</main>
+<script src="/js/admin.js"></script>
+<script>
+AD.boot('settings');
+const $ = (id) => document.getElementById(id);
+function show(s) {
+  $('model').value = s.model; $('hint').textContent = s.keySet ? 'Đang dùng khóa ' + s.keyHint : '';
+  const st = $('status'); st.textContent = s.keySet ? 'Đã kết nối' : 'Chưa kết nối'; st.className = 'badge' + (s.keySet ? ' gold' : '');
+  $('stats').textContent = 'Tổng số lượt bói đã ghi: ' + s.readings.toLocaleString('vi-VN') + ' (24 giờ qua: ' + s.readings24h.toLocaleString('vi-VN') + ').' + (s.canStore ? '' : ' Lưu ý: server chưa có APP_SECRET nên chưa lưu được khóa.');
+  $('clear').hidden = !s.keySet; $('key').value = '';
+}
+const load = () => AD.api('GET', '/api/admin/settings').then(show).catch((e) => AD.toast(e.message, true));
+$('show').onclick = (e) => { const k = $('key'), on = k.type === 'password'; k.type = on ? 'text' : 'password'; e.target.textContent = on ? 'Ẩn' : 'Hiện'; };
+$('save').onclick = async () => { $('err').textContent = ''; $('save').disabled = true;
+  try { show(await AD.api('PUT', '/api/admin/settings', { apiKey: $('key').value, model: $('model').value })); AD.toast('Đã lưu cài đặt'); } catch (e) { $('err').textContent = e.message; } finally { $('save').disabled = false; } };
+$('test').onclick = async () => { $('testmsg').textContent = 'Đang thử kết nối…'; $('testmsg').style.color = ''; $('test').disabled = true;
+  try { const r = await AD.api('POST', '/api/admin/settings/test', { apiKey: $('key').value, model: $('model').value }); $('testmsg').textContent = r.message; $('testmsg').style.color = r.ok ? 'var(--ok)' : 'var(--bad)'; }
+  catch (e) { $('testmsg').textContent = e.message; $('testmsg').style.color = 'var(--bad)'; } finally { $('test').disabled = false; } };
+$('clear').onclick = async () => { if (await AD.confirm({ title: 'Xóa khóa API?', text: 'Website sẽ quay về dùng bản tóm tắt cho đến khi bạn nhập khóa mới.', ok: 'Xóa khóa', danger: true }) !== 'ok') return;
+  try { show(await AD.api('PUT', '/api/admin/settings', { clearKey: true })); AD.toast('Đã xóa khóa'); } catch (e) { AD.toast(e.message, true); } };
+load();
+</script>
+</body>
+</html>

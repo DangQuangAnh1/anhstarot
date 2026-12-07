@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ bài Tarot 78 lá và ý nghĩa · AnhsTarot</title>
+<meta name="description" content="Ý nghĩa đầy đủ 78 lá bài Tarot: 22 lá Ẩn chính và 56 lá Ẩn phụ thuộc bộ Gậy, Cốc, Kiếm, Tiền.">
+<meta name="theme-color" content="#0b0c0b">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+.tb { position: absolute; z-index: 20; left: var(--pad); right: var(--pad); top: calc(var(--nav-h) + 8px); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tb .chips-bar { display: flex; gap: 4px; padding: 4px; border-radius: 999px; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.tb .chips-bar::-webkit-scrollbar { display: none; }
+.tb .cb { min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: none; color: rgb(var(--fg) / .7); font: 500 14px var(--sans); cursor: pointer; white-space: nowrap; transition: all .2s; }
+.tb .cb:hover { background: rgb(255 255 255 / .1); color: var(--ink); }
+.tb .cb.on { background: var(--ink); color: #14110d; }
+.tb .sp { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.search { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; gap: 8px; }
+.search input { width: 160px; min-height: 40px; background: none; border: 0; padding: 0; color: var(--ink); font: 400 14px var(--sans); outline: none; }
+.search svg { width: 15px; height: 15px; color: var(--ink-60); }
+.view-grid .tb { position: static; padding: calc(var(--nav-h) + 40px) var(--pad) 0; max-width: 1240px; margin: 0 auto; }
+.view-grid #s3d { display: none; }
+body:not(.view-grid) #sgrid { display: none; }
+.title3d { left: var(--pad); bottom: clamp(28px, 6vh, 64px); max-width: 24rem; transition: opacity .5s var(--out); }
+.title3d h1 { font-size: clamp(34px, 4vw, 56px); line-height: 1.08; letter-spacing: -.03em; margin: 12px 0 0; }
+.title3d p { color: var(--ink-60); margin: 12px 0 0; font-size: 14.5px; }
+.focusing .title3d { opacity: 0 !important; }
+.label { left: 0; right: 0; bottom: clamp(30px, 6vh, 64px); text-align: center; opacity: 0; transition: opacity .3s var(--out); pointer-events: none; }
+.label.on { opacity: 1; }
+.focusing .label { text-align: left; left: var(--pad); right: auto; max-width: 24rem; }
+.label .no { font: italic 400 18px var(--serif); color: var(--gold); }
+.label .nm { font: 400 clamp(34px, 4.4vw, 60px)/1.05 var(--serif); letter-spacing: -.03em; margin-top: 4px; }
+.label .en { color: var(--ink-40); font-size: 14px; }
+.facts-act { left: var(--pad); bottom: clamp(30px, 6vh, 64px); display: none; gap: 10px; flex-wrap: wrap; margin-bottom: 0; }
+.focusing .facts-act { display: flex; transform: translateY(-120px); }
+.count3 { right: var(--pad); bottom: clamp(28px, 6vh, 64px); text-align: right; font: 500 12px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-40); }
+.count3 b { display: block; font: 400 38px/1 var(--serif); color: var(--ink); letter-spacing: -.02em; text-transform: none; }
+.fps { right: 14px; bottom: 6px; font: 500 11px ui-monospace, monospace; color: rgb(var(--fg) / .35); }
+.empty { padding: 72px 0; text-align: center; }
+@media (max-width: 760px) { .title3d p, .count3 { display: none; } .tb .sp { margin-left: 0; width: 100%; } .search { flex: 1; } .search input { width: 100%; } .focusing .facts-act { transform: translateY(-110px); } }
+</style>
+</head>
+<body data-page="cards">
+
+<main id="main">
+  <div class="tb" id="tb" data-in>
+    <div class="chips-bar glass" id="chips" role="group" aria-label="Lọc theo bộ">
+      <button class="cb on" data-g="all">Tất cả</button><button class="cb" data-g="Ẩn Chính">Ẩn chính</button><button class="cb" data-g="Gậy">Gậy</button><button class="cb" data-g="Tiền">Tiền</button><button class="cb" data-g="Cốc">Cốc</button><button class="cb" data-g="Kiếm">Kiếm</button>
+    </div>
+    <div class="sp">
+      <label class="search glass"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="sr">Tìm tên lá</span><input id="q" type="search" placeholder="Tìm tên lá" autocomplete="off"></label>
+      <div class="seg glass" id="view" role="group" aria-label="Kiểu xem"><button data-v="3d" class="on">3D</button><button data-v="grid">Lưới</button></div>
+    </div>
+  </div>
+
+  <section class="stage" id="s3d" aria-label="Vòng quay 78 lá bài">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="vig" aria-hidden="true"></div>
+    <div class="scrim-b" style="height:34%" aria-hidden="true"></div>
+    <div class="stage-ui title3d" data-in><p class="eyebrow">Bộ bài · 78 lá</p><h1>Đứng giữa<br><em>cả bộ bài.</em></h1><p>Kéo để nhìn quanh. Bấm một lá để xem gần.</p></div>
+    <div class="stage-ui label" id="label" aria-live="polite"><div class="no" id="l-no"></div><div class="nm" id="l-nm"></div><div class="en" id="l-en"></div></div>
+    <div class="stage-ui facts-act" id="facts"><a class="btn" id="l-go" href="#">Xem chi tiết lá <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><button class="btn-ghost glass" id="l-close" type="button">Đặt xuống</button></div>
+    <div class="stage-ui count3"><b id="count-n">78</b>lá đang hiện</div>
+    <div class="stage-ui fps" id="fps"></div>
+  </section>
+
+  <section id="sgrid" class="wrap" style="padding-top:36px">
+    <div class="sec-head"><div><p class="eyebrow">Thư viện</p><h1 class="h-xl" style="margin-top:12px;font-size:clamp(40px,5vw,72px)">Bộ bài <em>78 lá</em></h1></div><div class="muted"><span id="gcount">78</span> lá</div></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="empty" id="empty" hidden><h2 class="h-md">Không có lá nào khớp</h2><p class="muted">Thử bỏ bộ lọc hoặc gõ tên khác.</p><button class="btn-ghost" id="reset" type="button" style="margin-top:12px">Xoá bộ lọc</button></div>
+  </section>
+</main>
+
+<script src="/js/shell.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, narrow = innerWidth < 860;
+
+AT.cards().then((CARDS) => {
+  const N = CARDS.length, body = document.body;
+  let group = 'all', query = '', view = AT.lite() ? 'grid' : (localStorage.getItem('at-view') || '3d');
+  if (location.hash === '#an-chinh') group = 'Ẩn Chính';
+  const match = (c) => (group === 'all' || c.group === group) && (!query || AT.norm(c.name + ' ' + c.en).includes(AT.norm(query.trim())));
+
+  // ---------- Lưới 2D ----------
+  function renderGrid() {
+    const list = CARDS.filter(match); $('gcount').textContent = list.length; $('count-n').textContent = list.length;
+    $('tiles').innerHTML = list.map((c) => `<a class="tile" href="/card?id=${c.id}"><div class="tile-img"><img src="${AT.img(c, true)}" alt="${c.name}" loading="lazy" width="300" height="517"></div><div class="tile-meta">${c.id < 22 ? '<span class="tile-no">' + AT.roman(c.id) + '</span>' : ''}<span class="tile-nm">${c.name}</span></div><div class="tile-en">${c.en}</div></a>`).join('');
+    $('empty').hidden = list.length > 0;
+  }
+  function setView(v) {
+    if (AT.lite() && v === '3d') { AT.toast('Đang ở Chế độ nhẹ. Bật lại 3D bằng nút 3D trên menu.'); v = 'grid'; }
+    view = v; if (!AT.lite()) localStorage.setItem('at-view', v);
+    body.classList.toggle('view-grid', v === 'grid'); document.querySelectorAll('#view button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+    renderGrid(); if (v === '3d') apply(false);
+  }
+  addEventListener('at-lite', () => location.reload());
+
+  // ---------- Bộ lọc dùng chung ----------
+  let apply = () => {};
+  function setGroup(g) { group = g; document.querySelectorAll('#chips .cb').forEach((b) => b.classList.toggle('on', b.dataset.g === g)); release && release(); renderGrid(); apply(true); }
+  $('chips').addEventListener('click', (e) => { const b = e.target.closest('.cb'); if (b) setGroup(b.dataset.g); });
+  $('q').addEventListener('input', (e) => { query = e.target.value; release && release(); renderGrid(); apply(true); });
+  $('reset').addEventListener('click', () => { $('q').value = ''; query = ''; setGroup('all'); });
+  $('view').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  let release = null;
+  document.querySelectorAll('#chips .cb').forEach((b) => b.classList.toggle('on', b.dataset.g === group));
+
+  if (AT.lite()) { setView('grid'); return; }
+
+  // =================== Vòng quay 3D ===================
+  const stage = $('s3d'), canvas = $('cv');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); const dpr = Math.min(devicePixelRatio, 2);
+  renderer.setPixelRatio(dpr); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0x0b0c0b);
+  const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(narrow ? 66 : 52, 1, .1, 60); camera.rotation.order = 'YXZ';
+  const ROWS = 2, PER = N / ROWS, R = narrow ? 5.2 : 5.9;
+  const lamp = new THREE.PointLight(0xffe6bd, 38, 14, 1.5); lamp.position.set(0, .2, 0); scene.add(lamp, new THREE.AmbientLight(0xffffff, .35));
+  { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, '#1c2a22'); gr.addColorStop(.6, '#101914'); gr.addColorStop(1, '#0b0c0b'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const floor = new THREE.Mesh(new THREE.CircleGeometry(R + 4, 64), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.3; scene.add(floor); }
+  { const n = narrow ? 140 : 320, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.random() * R * .95; p[i*3] = Math.sin(a) * r; p[i*3+1] = (Math.random() - .5) * 5; p[i*3+2] = -Math.cos(a) * r; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: .025, color: 0xece4d2, transparent: true, opacity: .5, depthWrite: false }))); }
+  const CW = .92, CH = CW * 1.7234, D = .012, geo = new THREE.BoxGeometry(1, 1.7234, D);
+  const edge = new THREE.MeshStandardMaterial({ color: 0xe6dcc4, roughness: .9 }), backMat = new THREE.MeshStandardMaterial({ color: 0x1b1510, roughness: .7 });
+  const loader = new THREE.TextureLoader(), maxAniso = renderer.capabilities.getMaxAnisotropy(), ROW_Y = [CH * .54, -CH * .54];
+  const cards = CARDS.map((d, i) => {
+    const row = i < PER ? 0 : 1, k = row === 0 ? i : i - PER, a = (k / PER) * Math.PI * 2 + (row ? Math.PI / PER : 0);
+    const face = new THREE.MeshStandardMaterial({ color: 0x2a221a, roughness: .55 });
+    loader.load(AT.img(d, true), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; face.map = t; face.color.set(0xffffff); face.needsUpdate = true; });
+    const mesh = new THREE.Mesh(geo, [edge, edge, edge, edge, face, backMat]); mesh.scale.setScalar(CW); scene.add(mesh);
+    return { i, d, mesh, face, a, y: ROW_Y[row], f: 0, dim: 0, intro: reduce ? 1 : 0, show: 1, focus: 0 };
+  });
+  let focusCard = null, yaw = 0, yawT = 0, vel = 0, pitch = 0, pitchT = 0, dragging = false, moved = 0, lx = 0, ly = 0;
+  const TAU = Math.PI * 2, wrap = (x) => ((x + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(), mouse = { y: 0 };
+  const pick = () => { ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(cards.filter((c) => c.show).map((c) => c.mesh), false)[0]; return h ? cards.find((c) => c.mesh === h.object) : null; };
+  const setNdc = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); mouse.y = (e.clientY - r.top) / r.height; };
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { setNdc(e); if (!dragging) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (focusCard) return;
+    const k = .0042 * (narrow ? 1.4 : 1); yawT -= dx * k; vel = -dx * k * 60; pitchT = Math.max(-.35, Math.min(.35, pitchT + dy * .002)); });
+  canvas.addEventListener('pointerup', () => { const was = dragging; dragging = false; if (was && moved < 6) onClick(); });
+  canvas.addEventListener('pointerleave', () => ndc.set(9, 9));
+  canvas.addEventListener('wheel', (e) => { if (focusCard || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return; yawT += e.deltaX * .0012; }, { passive: true });
+  addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') yawT += .12; if (e.key === 'ArrowLeft') yawT -= .12; if (e.key === 'Escape') release(); });
+
+  const label = $('label'); const roman = AT.roman;
+  function show(c) { $('l-no').textContent = AT.label(c.d); $('l-nm').textContent = c.d.name; $('l-en').textContent = c.d.en; label.classList.add('on'); }
+  const loadFull = (c) => { if (c.full) return; c.full = true; loader.load(AT.img(c.d), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; c.face.map = t; c.face.needsUpdate = true; }); };
+  function onClick() { const c = pick(); if (focusCard) { const prev = focusCard; release(); if (c && c !== prev) setFocus(c); return; } if (c) setFocus(c); }
+  function setFocus(c) { focusCard = c; loadFull(c); show(c); $('l-go').href = '/card?id=' + c.d.id; body.classList.add('focusing'); }
+  release = () => { focusCard = null; body.classList.remove('focusing'); label.classList.remove('on'); };
+  $('l-close').onclick = release;
+
+  apply = (turn = true) => {
+    let first = null, n = 0; cards.forEach((c) => { c.show = match(c.d) ? 1 : 0; if (c.show) { n++; if (!first) first = c; } }); $('count-n').textContent = n;
+    if (turn && first && (group !== 'all' || query)) { yawT = yaw + wrap(first.a - yaw); pitchT = first.y > 0 ? .12 : -.12; }
+  };
+  function resize() { const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(stage); resize();
+  let visible = true; new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(stage);
+  const damp = (v, t, k, dt) => v + (t - v) * (1 - Math.exp(-k * dt));
+  let last = performance.now(), hovered = null, frames = 0, fpsT = last; const t0 = last, fwd = new THREE.Vector3();
+  function frame(now) {
+    requestAnimationFrame(frame); if (!visible || view !== '3d') { last = now; return; }
+    const dt = Math.min((now - last) / 1000, .05); last = now; const t = (now - t0) / 1000;
+    if (!dragging && !focusCard) { yawT += vel * dt; vel = damp(vel, 0, 3.2, dt); }
+    yaw = damp(yaw, yawT, reduce ? 99 : 7, dt); pitch = damp(pitch, pitchT + (focusCard ? 0 : (mouse.y - .5) * -.06), 4, dt);
+    camera.rotation.y = -yaw; camera.rotation.x = pitch;
+    hovered = (dragging || focusCard) ? null : pick(); canvas.style.cursor = dragging ? 'grabbing' : hovered ? 'pointer' : 'grab';
+    if (hovered) show(hovered); else if (!focusCard) label.classList.remove('on');
+    fwd.set(Math.sin(yaw), 0, -Math.cos(yaw));
+    for (const c of cards) {
+      c.intro = damp(c.intro, t > c.i * .016 + .2 ? 1 : 0, reduce ? 99 : 3.4, dt); c.f = damp(c.f, c === hovered ? 1 : 0, 10, dt);
+      c.focus = damp(c.focus, c === focusCard ? 1 : 0, 4.6, dt); c.dim = damp(c.dim, c.show ? 0 : 1, 6, dt);
+      const r = R - c.f * .55 + (1 - c.intro) * 3.5 + c.dim * 1.1, x = Math.sin(c.a) * r, z = -Math.cos(c.a) * r, y = c.y, tx = fwd.x * 2.6, tz = fwd.z * 2.6, ty = .05;
+      c.mesh.position.set(x + (tx - x) * c.focus, y + (ty - y) * c.focus, z + (tz - z) * c.focus);
+      c.mesh.rotation.set(0, -c.a + wrap(-yaw + c.a) * c.focus, 0);
+      c.mesh.scale.setScalar(CW * (1 + c.f * .22 + c.focus * .34) * (.001 + .999 * c.intro));
+      const lum = 1 - c.dim * .9 - (focusCard && c !== focusCard ? .6 * (1 - c.dim) : 0); c.face.color.setScalar(c.face.map ? Math.max(.06, lum) : .16);
+    }
+    renderer.render(scene, camera);
+    frames++; if (now - fpsT > 1000) { $('fps').textContent = frames + ' khung/giây'; frames = 0; fpsT = now; }
+  }
+  requestAnimationFrame(frame);
+  setView(view); apply(group !== 'all');
+  window.__demo = { filter: (g) => setGroup(g), search: (s) => { $('q').value = s; $('q').dispatchEvent(new Event('input')); }, look: (i) => { yawT = yaw + wrap(cards[i].a - yaw); pitchT = cards[i].y > 0 ? .1 : -.1; }, focus: (i) => setFocus(cards[i]), view: setView };
+});
+</script>
+</body>
+</html>

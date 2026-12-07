@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"><title>Tổng quan · Quản trị AnhsTarot</title></head>
+<body>
+<main>
+  <h1 class="hello" id="hello">Xin chào</h1>
+  <p class="help" style="font-size:15px">Chọn việc bạn muốn làm. Mọi thay đổi lưu xong sẽ hiện trên website ngay.</p>
+  <div class="todo" id="todo"></div>
+  <div class="cols">
+    <section class="a-card"><h2>Lá bài sửa gần đây</h2><div id="rc"><p class="empty">Đang tải…</p></div></section>
+    <section class="a-card"><h2>Góp ý mới nhất</h2><div id="rf"><p class="empty">Đang tải…</p></div></section>
+  </div>
+  <div class="facts" id="facts"></div>
+</main>
+<script src="/js/admin.js"></script>
+<script>
+AD.boot('index');
+const { h } = AD, num = (n) => (n ?? 0).toLocaleString('vi-VN');
+AD.api('GET', '/api/admin/me').then((m) => { document.getElementById('hello').textContent = 'Xin chào, ' + m.username; });
+AD.api('GET', '/api/admin/stats').then((s) => {
+  document.getElementById('todo').replaceChildren(
+    h('a', { href: '/admin/cards' }, h('span', { class: 'n' }, num(s.tarot_cards)), h('b', {}, 'Sửa nội dung lá bài'), h('span', {}, s.edited_cards ? 'Bạn đã chỉnh ' + s.edited_cards + ' lá.' : 'Ý nghĩa xuôi, ngược, từ khóa, câu hỏi thường gặp.')),
+    h('a', { href: '/admin/feedback' }, h('span', { class: 'n' }, num(s.feedback)), h('b', {}, 'Xem góp ý của người dùng'), h('span', {}, s.feedback_7d ? s.feedback_7d + ' góp ý trong 7 ngày qua.' : 'Chưa có góp ý mới trong 7 ngày.')),
+    h('a', { href: '/admin/content' }, h('span', { class: 'n' }, num(s.astro_meanings)), h('b', {}, 'Nội dung Can Chi và prompt'), h('span', {}, 'Ý nghĩa nạp âm, con giáp, thiên can và 5 prompt luận giải.')));
+  const rc = s.recentCards || [], rf = s.recentFeedback || [];
+  document.getElementById('rc').replaceChildren(rc.length ? h('ul', { class: 'list-plain' }, rc.map((c) => h('li', {}, h('img', { src: '/deck/thumb/' + c.image_url.split('/').pop(), alt: '' }),
+    h('div', { class: 't' }, h('b', {}, c.name_vn || c.name), h('span', {}, AD.ago(c.updated_at))), h('a', { class: 'abtn sm', href: '/admin/cards#' + c.id }, 'Mở')))) : h('p', { class: 'empty' }, 'Bạn chưa sửa lá nào. Vào mục Lá bài để bắt đầu.'));
+  document.getElementById('rf').replaceChildren(rf.length ? h('ul', { class: 'list-plain' }, rf.map((f) => h('li', {}, h('div', { class: 't' }, h('span', { class: 'm' }, f.message), h('span', {}, AD.ago(f.created_at) + (f.email ? ' · ' + f.email : ''))))), h('p', { style: 'margin:14px 0 0' }, h('a', { class: 'abtn sm', href: '/admin/feedback' }, 'Xem tất cả'))) : h('p', { class: 'empty' }, 'Chưa có góp ý nào. Góp ý gửi từ trang Thông tin của website sẽ hiện ở đây.'));
+  document.getElementById('facts').replaceChildren(...[['Từ khóa', s.tarot_keywords], ['Câu hỏi thường gặp', s.tarot_faqs], ['Người dùng', s.users], ['Lượt bói đã lưu', s.readings], ['Quản trị viên', s.admins]].map(([l, v]) => h('span', {}, l + ': ', h('b', {}, num(v)))));
+}).catch((e) => AD.toast(e.message, true));
+</script>
+</body>
+</html>

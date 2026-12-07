@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch sử của tôi · AnhsTarot</title>
+<meta name="theme-color" content="#0b0c0b">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-page="history">
+<main class="wrap page-top" style="max-width:920px">
+  <p class="eyebrow" data-in>Lịch sử</p>
+  <h1 class="h-xl" style="font-size:clamp(40px,5vw,64px);margin-top:16px" data-in>Những lần <em>bạn đã rút</em></h1>
+  <p class="lede" data-in>Các kết quả bạn bấm Lưu sẽ nằm ở đây. Trong bản demo, dữ liệu chỉ lưu trong trình duyệt này.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:28px" data-in>
+    <a class="btn btn-sm" href="tarot.html">Rút bài mới</a>
+    <button class="btn-ghost" id="clear" type="button" style="min-height:40px">Xoá lịch sử</button>
+  </div>
+  <div id="list" style="margin-top:40px"></div>
+</main>
+<script src="shell.js"></script>
+<script>
+const list = document.getElementById('list'), clearBtn = document.getElementById('clear');
+let armed = false;
+Promise.resolve(AT.cards()).then((cards) => {
+  const H = AT.history();
+  clearBtn.style.display = H.length ? '' : 'none';
+  if (!H.length) { list.innerHTML = '<div class="panel" style="text-align:center;padding:56px 28px"><h2 class="h-md">Chưa có lần rút nào</h2><p class="muted" style="margin:10px auto 24px;max-width:26rem">Rút một lượt bài rồi bấm Lưu vào lịch sử, kết quả sẽ hiện ở đây.</p><a class="btn" href="tarot.html">Rút bài ngay ' + AT.ARROW + '</a></div>'; return; }
+  list.innerHTML = H.map((h) => {
+    const d = new Date(h.t), when = d.toLocaleDateString('vi-VN') + ' · ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const cs = h.cards.map((x) => { const c = cards[x.id]; return '<a href="card.html?id=' + c.id + '" title="' + c.name + (x.rev ? ' (ngược)' : '') + '" style="display:block;width:64px;flex:none"><div class="tile-img" style="border-radius:4px"><img src="' + AT.img(c, true) + '" alt="' + c.name + '" style="' + (x.rev ? 'transform:rotate(180deg)' : '') + '"></div></a>'; }).join('');
+    return '<article style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:24px 0;border-top:1px solid var(--line)"><div><div class="muted" style="font-size:13px">' + when + ' · ' + (AT.THEMES[h.theme] || '') + ' · ' + h.cards.length + ' lá</div><h2 class="h-md" style="margin-top:6px;font-style:italic">“' + h.q.replace(/</g, '&lt;') + '”</h2><div class="muted" style="font-size:14px;margin-top:8px">' + h.cards.map((x) => cards[x.id].name + (x.rev ? ' (ngược)' : '')).join(' · ') + '</div></div><div style="display:flex;gap:8px">' + cs + '</div></article>';
+  }).join('');
+});
+clearBtn.addEventListener('click', () => {
+  if (!armed) { armed = true; clearBtn.textContent = 'Bấm lần nữa để xoá hết'; setTimeout(() => { armed = false; clearBtn.textContent = 'Xoá lịch sử'; }, 3500); return; }
+  AT.clearHistory(); AT.toast('Đã xoá lịch sử'); location.reload();
+});
+</script>
+</body>
+</html>

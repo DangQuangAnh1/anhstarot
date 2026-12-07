@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông tin · AnhsTarot</title>
+<meta name="theme-color" content="#0b0c0b">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-page="info">
+<main class="wrap page-top" style="max-width:920px">
+  <p class="eyebrow" data-in>Thông tin</p>
+  <h1 class="h-xl" style="font-size:clamp(40px,5vw,64px);margin-top:16px" data-in>Về <em>AnhsTarot</em></h1>
+  <div class="tabs" role="tablist" aria-label="Thông tin" style="margin-top:36px" data-in>
+    <button class="tab" role="tab" data-t="gioi-thieu">Giới thiệu</button>
+    <button class="tab" role="tab" data-t="huong-dan">Hướng dẫn</button>
+    <button class="tab" role="tab" data-t="gop-y">Góp ý</button>
+    <button class="tab" role="tab" data-t="lien-he">Liên hệ</button>
+    <button class="tab" role="tab" data-t="dieu-khoan">Điều khoản</button>
+    <button class="tab" role="tab" data-t="bao-mat">Bảo mật</button>
+  </div>
+
+  <section id="gioi-thieu" class="pane" style="padding-top:36px">
+    <h2 class="h-lg">Giới thiệu</h2>
+    <p class="lede" style="max-width:40rem">AnhsTarot là nơi xem Tarot và mệnh lý phương Đông bằng tiếng Việt. Bộ bài dùng là Rider–Waite 78 lá, mỗi lá có ý nghĩa xuôi và ngược theo tình yêu, sự nghiệp và tài chính.</p>
+    <p class="lede" style="max-width:40rem;margin-top:14px">Nội dung chỉ mang tính tham khảo và giải trí. Đây không phải lời khuyên y tế, pháp lý hay tài chính.</p>
+  </section>
+
+  <section id="huong-dan" class="pane" style="padding-top:36px">
+    <h2 class="h-lg">Hướng dẫn</h2>
+    <div class="mean" style="margin-top:24px">
+      <div><h3>1 · Hỏi</h3><p>Viết một câu hỏi cụ thể về điều bạn đang cân nhắc, rồi chọn chủ đề và số lá. Câu hỏi càng rõ thì ý nghĩa càng dễ đối chiếu.</p></div>
+      <div><h3>2 · Xáo và chọn</h3><p>Bấm Xáo bài, nghĩ về câu hỏi trong lúc bài chuyển động. Sau đó tự tay chọn đủ số lá theo trực giác.</p></div>
+      <div><h3>3 · Đọc</h3><p>Lật các lá để xem ý nghĩa. Lá ngược có ý nghĩa riêng. Bạn có thể lưu kết quả vào lịch sử.</p></div>
+      <div><h3>Chế độ nhẹ</h3><p>Nếu máy chậm hoặc bạn không muốn cảnh 3D, bấm nút 3D trên thanh menu để tắt. Mọi tính năng vẫn dùng được.</p></div>
+    </div>
+  </section>
+
+  <section id="gop-y" class="pane" style="padding-top:36px">
+    <h2 class="h-lg">Góp ý</h2>
+    <form id="fb" class="panel" style="margin-top:24px;display:grid;gap:20px;max-width:640px" novalidate>
+      <div class="field"><span class="lab">Bạn muốn góp ý về</span>
+        <div class="chips" id="fb-type"><button type="button" class="chip on" data-v="Nội dung lá bài">Nội dung lá bài</button><button type="button" class="chip" data-v="Lỗi hiển thị">Lỗi hiển thị</button><button type="button" class="chip" data-v="Tính năng mới">Tính năng mới</button></div></div>
+      <div class="field"><label for="fb-msg">Nội dung</label><textarea id="fb-msg" maxlength="1000" placeholder="Bạn thấy điều gì chưa ổn, hoặc muốn thêm gì?"></textarea></div>
+      <div class="field"><label for="fb-mail">Email (không bắt buộc)</label><input id="fb-mail" type="email" placeholder="ten@email.com"></div>
+      <p class="err" id="fb-err" role="alert"></p>
+      <div><button class="btn" type="submit">Gửi góp ý <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+    </form>
+  </section>
+
+  <section id="lien-he" class="pane" style="padding-top:36px">
+    <h2 class="h-lg">Liên hệ</h2>
+    <dl class="facts" style="margin-top:24px"><div><dt>Email hỗ trợ</dt><dd>[EMAIL LIÊN HỆ]</dd></div><div><dt>Thời gian phản hồi</dt><dd>[THỜI GIAN PHẢN HỒI]</dd></div></dl>
+    <p class="muted" style="margin-top:20px">Hai mục trên còn để trống vì chủ site chưa cung cấp thông tin.</p>
+  </section>
+
+  <section id="dieu-khoan" class="pane" style="padding-top:36px">
+    <h2 class="h-lg">Điều khoản sử dụng</h2>
+    <p class="muted" style="margin-top:8px">Bản nháp trong demo, cần rà soát trước khi công khai.</p>
+    <ul style="color:var(--ink-80);max-width:40rem;padding-left:20px;margin-top:20px"><li>Nội dung chỉ để tham khảo và giải trí, không thay thế tư vấn chuyên môn.</li><li>Bạn tự chịu trách nhiệm với quyết định của mình.</li><li>Không dùng dịch vụ cho mục đích vi phạm pháp luật hoặc gây hại cho người khác.</li><li>Chúng tôi có thể thay đổi nội dung và tính năng mà không báo trước.</li></ul>
+  </section>
+
+  <section id="bao-mat" class="pane" style="padding-top:36px">
+    <h2 class="h-lg">Chính sách bảo mật</h2>
+    <p class="muted" style="margin-top:8px">Bản nháp trong demo, cần rà soát trước khi công khai.</p>
+    <ul style="color:var(--ink-80);max-width:40rem;padding-left:20px;margin-top:20px"><li>Khi bạn đăng nhập, chúng tôi lưu tên, email và ảnh đại diện từ tài khoản Google.</li><li>Câu hỏi và các lá bạn rút được lưu trong lịch sử để bạn xem lại. Bạn xoá được lịch sử của mình trong trang Lịch sử.</li><li>Ngày giờ sinh bạn nhập ở mục Phương Đông chỉ dùng để tính kết quả của lần xem đó.</li></ul>
+  </section>
+</main>
+<script src="shell.js"></script>
+<script>
+const panes = [...document.querySelectorAll('.pane')], tabs = [...document.querySelectorAll('.tab')];
+function show(id) { if (!panes.some((p) => p.id === id)) id = 'gioi-thieu'; panes.forEach((p) => (p.hidden = p.id !== id)); tabs.forEach((t) => t.setAttribute('aria-selected', t.dataset.t === id)); }
+tabs.forEach((t) => t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.dataset.t); show(t.dataset.t); }));
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+let type = 'Nội dung lá bài';
+document.getElementById('fb-type').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; type = b.dataset.v; document.querySelectorAll('#fb-type .chip').forEach((x) => x.classList.toggle('on', x === b)); });
+document.getElementById('fb').addEventListener('submit', (e) => {
+  e.preventDefault(); const m = document.getElementById('fb-msg').value.trim(), err = document.getElementById('fb-err'), mail = document.getElementById('fb-mail').value.trim();
+  if (m.length < 10) { err.textContent = 'Vui lòng viết ít nhất 10 ký tự.'; return; }
+  if (mail && !/^\S+@\S+\.\S+$/.test(mail)) { err.textContent = 'Email chưa đúng định dạng.'; return; }
+  err.textContent = '';
+  const all = JSON.parse(localStorage.getItem('at-feedback') || '[]'); all.push({ t: new Date().toISOString(), type, m, mail }); localStorage.setItem('at-feedback', JSON.stringify(all));
+  e.target.reset(); AT.toast('Đã nhận góp ý của bạn (lưu trong trình duyệt demo)');
+});
+</script>
+</body>
+</html>

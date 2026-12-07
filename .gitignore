@@ -1,0 +1,61 @@
+# ===== Bí mật: không bao giờ commit =====
+.env
+*.env
+.env.*
+!*.env.example
+*.pem
+*.key
+*.p12
+*.jks
+credentials*.json
+secrets*
+
+# Cấu hình Claude Code trên máy cá nhân (có thể chứa lệnh kèm mật khẩu)
+.claude/settings.local.json
+.claude/*.local.*
+
+# ===== Java / Spring Boot / Maven =====
+target/
+*.class
+*.jar
+*.war
+hs_err_pid*
+replay_pid*
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== Log, file tạm khi chạy =====
+*.log
+logs/
+nohup.out
+*.pid
+*.tmp
+*.bak
+*.swp
+*~
+
+# ===== Python (bản cũ, công cụ phụ) =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ===== Node (nếu sau này có bước đóng gói JS) =====
+node_modules/
+npm-debug.log*
+
+# ===== Ảnh chụp và log kiểm thử =====
+.playwright-mcp/
+shots/
+playwright-report/
+test-results/
+
+# ===== IDE / hệ điều hành =====
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+adm.php
+.claude/settings.json

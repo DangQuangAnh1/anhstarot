@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bói Tarot online · AnhsTarot</title>
+<meta name="description" content="Đặt câu hỏi, chọn chủ đề và số lá, xáo bài rồi tự tay chọn lá. Đọc ý nghĩa xuôi, ngược của từng lá.">
+<meta name="theme-color" content="#0b0c0b">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+.stepsbar { left: var(--pad); top: calc(var(--nav-h) + 6px); display: flex; gap: 4px; padding: 4px; border-radius: 999px; font: 500 13px var(--sans); }
+.stepsbar span { padding: 7px 14px; border-radius: 999px; color: rgb(var(--fg) / .5); transition: background .3s, color .3s; white-space: nowrap; }
+.stepsbar span.on { background: var(--ink); color: #14110d; }
+.stepsbar span.done { color: var(--ink); }
+.ask { left: var(--pad); top: calc(var(--nav-h) + 64px); width: min(34rem, calc(100vw - var(--pad) * 2)); transition: opacity .6s var(--out), transform .7s var(--out); }
+.ask.off { opacity: 0; transform: translateY(-14px); pointer-events: none; visibility: hidden; }
+.ask h1 { font-size: clamp(38px, 4.2vw, 60px); line-height: 1.04; letter-spacing: -.035em; margin: 14px 0 0; }
+.ask .form { margin-top: 26px; display: grid; gap: 22px; }
+.ask .scrim { position: absolute; inset: -40px -60px -40px -40px; z-index: -1; background: radial-gradient(closest-side, rgb(11 12 11 / .78), transparent); pointer-events: none; }
+.cnt { text-align: right; font-size: 12px; color: var(--ink-40); margin-top: 6px; }
+.qinfo { left: var(--pad); top: calc(var(--nav-h) + 64px); max-width: 22rem; opacity: 0; transform: translateY(10px); transition: opacity .6s var(--out), transform .7s var(--out); pointer-events: none; }
+.qinfo.on { opacity: 1; transform: none; }
+.qinfo q { display: block; font: italic 400 clamp(22px, 2.2vw, 30px)/1.25 var(--serif); quotes: "“" "”"; letter-spacing: -.01em; }
+.qinfo small { display: block; margin-top: 10px; color: var(--ink-40); font-size: 13px; letter-spacing: .04em; }
+.dock { left: 0; right: 0; bottom: clamp(20px, 4vh, 40px); display: flex; justify-content: center; gap: 12px; align-items: center; flex-wrap: wrap; padding: 0 var(--pad); transition: opacity .4s; }
+.dock.off { opacity: 0; pointer-events: none; }
+.count { font: 500 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-60); min-width: 9rem; text-align: center; }
+.slot { position: absolute; z-index: 4; transform: translate(-50%, 0); text-align: center; opacity: 0; transition: opacity .6s var(--out); pointer-events: none; max-width: 200px; }
+.slot.on { opacity: 1; }
+.slot .p { font: 500 11px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.slot .n { font: 400 clamp(20px, 2.2vw, 30px)/1.1 var(--serif); letter-spacing: -.02em; margin-top: 4px; }
+.slot .o { font-size: 12.5px; color: var(--ink-40); margin-top: 2px; }
+.res-card { display: grid; grid-template-columns: 150px 1fr; gap: 28px; padding: 32px 0; border-top: 1px solid var(--line); }
+.res-card .img { aspect-ratio: 640/1103; border-radius: 6px; overflow: hidden; box-shadow: 0 16px 40px rgb(0 0 0 / .5); }
+.res-card .img img { width: 100%; height: 100%; object-fit: cover; }
+.res-card .img.rev img { transform: rotate(180deg); }
+.badge { display: inline-block; font: 500 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink-60); margin-left: 8px; vertical-align: middle; }
+.res-card h3 { font: 400 clamp(26px, 3vw, 36px)/1.1 var(--serif); letter-spacing: -.02em; margin: 6px 0 14px; }
+.sum { margin-top: 8px; padding: 28px; border-radius: 22px; background: var(--block); }
+.sum ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.sum li { color: var(--ink-80); }
+.sum li b { font: 500 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 2px; }
+.acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+@media (max-width: 760px) { .res-card { grid-template-columns: 96px 1fr; gap: 16px; } .stepsbar { display: none; } .ask { top: calc(var(--nav-h) + 12px); } .qinfo { top: calc(var(--nav-h) + 8px); } }
+</style>
+</head>
+<body data-page="tarot">
+
+<main>
+  <section class="stage" id="stage" aria-label="Bàn bói">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="vig" aria-hidden="true"></div>
+
+    <div class="stage-ui stepsbar glass" id="steps" aria-label="Các bước" data-in><span class="on">① Hỏi</span><span>② Xáo</span><span>③ Chọn</span><span>④ Đọc</span></div>
+
+    <div class="stage-ui ask" id="ask">
+      <div class="scrim"></div>
+      <p class="eyebrow" data-in>Bói Tarot</p>
+      <h1 data-in>Hỏi điều<br><em>bạn đang nghĩ.</em></h1>
+      <form class="form" id="askf" novalidate data-in>
+        <div class="field"><label for="q" class="sr">Câu hỏi của bạn</label>
+          <textarea class="big" id="q" maxlength="500" placeholder="VD: Tháng tới mình có nên nhận lời mời làm việc ở công ty mới không?"></textarea>
+          <div class="cnt"><span id="qc">0</span> / 500</div></div>
+        <div class="field"><span class="lab">Chủ đề</span>
+          <div class="chips" id="themes" role="group" aria-label="Chủ đề"><button type="button" class="chip" data-v="love" aria-pressed="false">Tình yêu</button><button type="button" class="chip" data-v="career" aria-pressed="false">Sự nghiệp</button><button type="button" class="chip" data-v="finances" aria-pressed="false">Tài chính</button><button type="button" class="chip" data-v="general" aria-pressed="true">Tổng quát</button></div></div>
+        <div class="field"><span class="lab">Số lá</span>
+          <div class="chips" id="spreads" role="group" aria-label="Số lá"><button type="button" class="chip" data-v="1" aria-pressed="false">1 lá · thông điệp</button><button type="button" class="chip" data-v="3" aria-pressed="true">3 lá · quá khứ, hiện tại, tương lai</button><button type="button" class="chip" data-v="5" aria-pressed="false">5 lá · chữ thập</button></div></div>
+        <p class="err" id="qerr" role="alert"></p>
+        <div><button class="btn" type="submit">Tiếp tục <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+      </form>
+    </div>
+
+    <div class="stage-ui qinfo" id="qinfo"><q id="qtext"></q><small id="qmeta"></small></div>
+    <div id="slots"></div>
+
+    <div class="stage-ui dock off" id="dock">
+      <button class="btn-ghost glass" id="edit" type="button">Sửa câu hỏi</button>
+      <button class="btn-ghost glass" id="again" type="button" hidden>Xáo lại</button>
+      <div class="count" id="count"></div>
+      <button class="btn" id="main" type="button"><span id="main-t">Xáo bài</span> <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    </div>
+  </section>
+
+  <section class="wrap s" id="ket-qua" hidden style="padding-top:96px">
+    <div class="sec-head"><div><p class="eyebrow">Kết quả</p><h2 class="h-lg" id="r-q" style="margin-top:12px;font-style:italic"></h2><p class="muted" id="r-meta" style="margin:10px 0 0"></p></div></div>
+    <div id="r-cards"></div>
+    <div class="sum" id="r-sum"></div>
+    <div class="sum" id="deep-box" style="margin-top:16px">
+      <p class="eyebrow">Luận giải</p>
+      <div id="deep-body" style="margin-top:12px"><p class="muted" style="margin:0">Nhận một bài luận giải liền mạch, kết nối các lá với câu hỏi của bạn.</p></div>
+      <div style="margin-top:18px"><button class="btn" id="deep" type="button">Xem luận giải <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="save" type="button">Lưu vào lịch sử <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button class="btn-ghost" id="copy" type="button">Sao chép kết quả</button>
+      <button class="btn-ghost" id="share" type="button">Chia sẻ</button>
+      
+      <button class="btn-ghost" id="new" type="button">Hỏi câu khác</button>
+    </div>
+  </section>
+</main>
+
+<script src="/js/shell.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const POS = { 1: ['Thông điệp'], 3: ['Quá khứ', 'Hiện tại', 'Tương lai'], 5: ['Trung tâm', 'Bên trái', 'Bên phải', 'Phía trên', 'Phía dưới'] };
+const FINAL = { 1: [[0, 0.4]], 3: [[-2.9, 0.4], [0, 0.4], [2.9, 0.4]], 5: [[0, 0.2], [-2.9, 0.2], [2.9, 0.2], [0, -2.5], [0, 2.9]] };
+const FSC = { 1: 1.7, 3: 1.45, 5: 1.05 };
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, narrow = innerWidth < 760;
+
+AT.cards().then((CARDS) => {
+  const N = CARDS.length, lite = AT.lite();
+  let Q = { q: '', theme: 'general', n: 3 }, phase = 'ask', picked = [], resultsShown = false, saved = false;
+  let ps = 0;
+
+  // ---------- Form ----------
+  const q = $('q'), qerr = $('qerr');
+  q.addEventListener('input', () => { $('qc').textContent = q.value.length; });
+  const group = (id, key, cast) => $(id).addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; Q[key] = cast(b.dataset.v); $(id).querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+  group('themes', 'theme', String); group('spreads', 'n', Number);
+  $('askf').addEventListener('submit', (e) => {
+    e.preventDefault(); const v = q.value.trim();
+    if (v.length < 5) { qerr.textContent = 'Vui lòng nhập câu hỏi ít nhất 5 ký tự.'; q.focus(); return; }
+    qerr.textContent = ''; Q.q = v;
+    $('qtext').textContent = v; $('qmeta').textContent = AT.THEMES[Q.theme] + ' · ' + Q.n + ' lá';
+    if (lite) { drawRandom(); showResults(); return; }
+    $('ask').classList.add('off'); $('qinfo').classList.add('on'); setPhase('pile'); ui();
+  });
+
+  // ---------- Điều khiển ----------
+  const main = $('main'), edit = $('edit'), again = $('again'), count = $('count'), steps = [...$('steps').children], dock = $('dock');
+  function setStep(n) { steps.forEach((s, i) => { s.className = i < n ? 'done' : i === n ? 'on' : ''; }); }
+  function ui() {
+    const t = (x) => { $('main-t').textContent = x; };
+    dock.classList.toggle('off', phase === 'ask'); main.disabled = false; count.textContent = ''; again.hidden = true; edit.hidden = false;
+    if (phase === 'pile') { t('Xáo bài'); setStep(1); }
+    else if (phase === 'ritual') { t('Đang xáo'); main.disabled = true; edit.hidden = true; setStep(1); }
+    else if (phase === 'shuffled') { t('Trải bài'); setStep(2); again.hidden = false; }
+    else if (phase === 'fan') { t('Lật ' + Q.n + ' lá'); main.disabled = picked.length < Q.n; count.textContent = 'Đã chọn ' + picked.length + ' / ' + Q.n; setStep(2); again.hidden = false; }
+    else if (phase === 'revealed') { t('Xem kết quả'); setStep(4); again.hidden = true; edit.hidden = true; main.disabled = !resultsShown; }
+    else setStep(0);
+  }
+  main.addEventListener('click', () => {
+    if (phase === 'pile') startRitual();
+    else if (phase === 'shuffled') { setPhase('fan'); ui(); }
+    else if (phase === 'fan' && picked.length === Q.n) reveal();
+    else if (phase === 'revealed') $('ket-qua').scrollIntoView({ behavior: 'smooth' });
+  });
+  edit.addEventListener('click', () => { resetCards(); $('ask').classList.remove('off'); $('qinfo').classList.remove('on'); setPhase('ask'); ui(); q.focus(); });
+  again.addEventListener('click', () => { resetCards(); setPhase('pile'); ui(); setTimeout(startRitual, 150); });
+  $('new').addEventListener('click', () => { $('ket-qua').hidden = true; resultsShown = false; saved = false; resetCards(); q.value = ''; $('qc').textContent = 0; $('ask').classList.remove('off'); $('qinfo').classList.remove('on'); setPhase('ask'); ui(); $('stage').scrollIntoView({ behavior: 'smooth' }); });
+
+  // ---------- Kết quả ----------
+  function drawRandom() {
+    const ids = [...Array(N).keys()].sort(() => Math.random() - .5).slice(0, Q.n);
+    picked = ids.map((id) => ({ d: CARDS[id], rev: Math.random() < .5 }));
+  }
+  const first = (s) => (s || '').split(/(?<=[.!?])\s/)[0];
+  const meaningOf = (it) => (it.rev ? it.d.rev : it.d.up)[Q.theme] || (it.rev ? it.d.rev : it.d.up).general;
+  function showResults() {
+    const items = picked.map((c, k) => ({ d: c.d, rev: c.rev, pos: POS[Q.n][k] }));
+    $('r-q').textContent = '“' + Q.q + '”'; $('r-meta').textContent = AT.THEMES[Q.theme] + ' · ' + Q.n + ' lá · ' + new Date().toLocaleDateString('vi-VN');
+    $('r-cards').innerHTML = items.map((it) => `<article class="res-card"><div class="img ${it.rev ? 'rev' : ''}"><img src="${AT.img(it.d)}" alt="${it.d.name}" width="640" height="1103" loading="lazy"></div><div>
+      <p class="eyebrow" style="color:var(--gold)">${it.pos}</p><h3>${it.d.name}<span class="badge">${it.rev ? 'Ngược' : 'Xuôi'}</span></h3>
+      <ul class="kw" style="margin-bottom:14px">${(it.rev ? it.d.kwRev : it.d.kwUp).slice(0, 4).map((k) => '<li>' + k + '</li>').join('')}</ul>
+      <p style="margin:0;color:var(--ink-80);max-width:42rem">${meaningOf(it)}</p>
+      <p style="margin:16px 0 0"><a class="btn-ghost" style="min-height:38px" href="/card?id=${it.d.id}">Xem chi tiết lá</a></p></div></article>`).join('');
+    $('r-sum').innerHTML = '<p class="eyebrow">Tóm tắt</p><ul>' + items.map((it) => `<li><b>${it.pos} · ${it.d.name}${it.rev ? ' (ngược)' : ''}</b>${first(meaningOf(it))}</li>`).join('') + '</ul>';
+    resetDeep();
+    $('ket-qua').hidden = false; resultsShown = true; saved = false; $('save').firstChild.textContent = 'Lưu vào lịch sử ';
+    ui();
+    setTimeout(() => $('ket-qua').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), lite ? 50 : 700);
+    window.__items = items;
+  }
+  const asText = () => { const items = window.__items; return 'Câu hỏi: ' + Q.q + '\nChủ đề: ' + AT.THEMES[Q.theme] + '\n\n' + items.map((it) => it.pos + ' · ' + it.d.name + (it.rev ? ' (ngược)' : '') + ': ' + first(meaningOf(it))).join('\n') + (deepText ? '\n\nLuận giải:\n' + deepText : '') + '\n\nAnhsTarot'; };
+  // ---------- Luận giải ----------
+  let deepText = '';
+  const deepBtn = $('deep'), deepBody = $('deep-body');
+  function renderDeep(text) {
+    deepBody.replaceChildren(...text.split(/\n{2,}/).map((para) => {
+      const p = document.createElement('p'); p.style.cssText = 'margin:0 0 14px;color:var(--ink-80);max-width:46rem;white-space:pre-line';
+      if (/^✦/.test(para.trim())) { p.style.cssText += ';color:var(--ink);font-family:var(--serif);font-size:20px'; }
+      p.textContent = para.trim(); return p; }));
+  }
+  deepBtn.addEventListener('click', async () => {
+    deepBtn.disabled = true; deepBtn.firstChild.textContent = 'Đang luận giải… ';
+    deepBody.replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', style: 'margin:0', textContent: 'Đang kết nối các lá bài với câu hỏi của bạn. Thường mất khoảng 10 đến 20 giây.' }));
+    try {
+      const r = await fetch('/api/reading', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: Q.q, theme: Q.theme, cards: window.__items.map((it) => ({ id: it.d.id, reversed: it.rev })) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Không luận giải được, vui lòng thử lại.');
+      deepText = j.text; renderDeep(j.text); deepBtn.hidden = true;
+    } catch (e) {
+      deepBody.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', style: 'margin:0', textContent: e.message }));
+      deepBtn.disabled = false; deepBtn.firstChild.textContent = 'Thử lại ';
+    }
+  });
+  const resetDeep = () => { deepText = ''; deepBtn.hidden = false; deepBtn.disabled = false; deepBtn.firstChild.textContent = 'Xem luận giải '; deepBody.replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', style: 'margin:0', textContent: 'Nhận một bài luận giải liền mạch, kết nối các lá với câu hỏi của bạn.' })); };
+
+  $('save').addEventListener('click', () => { if (saved) return; AT.saveHistory({ t: new Date().toISOString(), q: Q.q, theme: Q.theme, cards: window.__items.map((it) => ({ id: it.d.id, rev: it.rev })) }); saved = true; $('save').firstChild.textContent = 'Đã lưu · '; AT.toast('Đã lưu vào lịch sử'); });
+  const copy = (t, ok) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => AT.toast(ok), () => AT.toast('Không sao chép được, hãy chép thủ công'));
+  $('copy').addEventListener('click', () => copy(asText(), 'Đã sao chép kết quả'));
+  $('share').addEventListener('click', () => { const t = asText(); if (navigator.share) navigator.share({ title: 'Kết quả AnhsTarot', text: t }).catch(() => {}); else copy(t, 'Đã sao chép nội dung để chia sẻ'); });
+
+  if (lite) { addEventListener('at-lite', () => location.reload()); $('steps').style.display = 'none'; return; }
+  addEventListener('at-lite', () => location.reload());
+
+  // =================== 3D ===================
+  const stage = $('stage'), canvas = $('cv');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor(0x0b0c0b);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b0c0b, 18, 34);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+  const camBase = narrow ? new THREE.Vector3(0, 15, 9.5) : new THREE.Vector3(0, 10.6, 8.2), camLook = new THREE.Vector3(0, 0, 0.5);
+  const spot = new THREE.SpotLight(0xfff0d8, 700, 40, 0.75, 0.85, 1.6); spot.position.set(0, 14, 5); spot.target.position.set(0, 0, 0.5);
+  spot.castShadow = !narrow; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0003; spot.shadow.radius = 4;
+  scene.add(spot, spot.target, new THREE.AmbientLight(0xffffff, 0.22));
+  { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#17231d'; g.fillRect(0, 0, 512, 512);
+    const im = g.getImageData(0, 0, 512, 512); for (let i = 0; i < im.data.length; i += 4) { const n = (Math.random() - .5) * 26; im.data[i] += n; im.data[i+1] += n; im.data[i+2] += n; } g.putImageData(im, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 7); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 28), new THREE.MeshStandardMaterial({ map: t, roughness: .95 })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table); }
+
+  const D = 0.012, REST = 0.8, geo = new THREE.BoxGeometry(1, 1.7234, D);
+  const edge = new THREE.MeshStandardMaterial({ color: 0xe6dcc4, roughness: .9 });
+  const bc = document.createElement('canvas'); bc.width = 300; bc.height = 517;
+  { const g = bc.getContext('2d'); g.fillStyle = '#1b1510'; g.fillRect(0, 0, 300, 517); g.strokeStyle = 'rgba(236,228,210,.55)'; g.lineWidth = 3; g.strokeRect(16, 16, 268, 485); g.lineWidth = 1.2; g.strokeStyle = 'rgba(236,228,210,.22)';
+    for (let r = 22; r < 130; r += 14) { g.beginPath(); g.arc(150, 258, r, 0, 7); g.stroke(); } for (let a = 0; a < 16; a++) { g.beginPath(); g.moveTo(150, 258); g.lineTo(150 + Math.cos(a * Math.PI / 8) * 120, 258 + Math.sin(a * Math.PI / 8) * 120); g.stroke(); } }
+  const backTex = new THREE.CanvasTexture(bc); backTex.colorSpace = THREE.SRGBColorSpace; backTex.anisotropy = 8;
+  const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: .65 });
+  const loader = new THREE.TextureLoader(), maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const cards = CARDS.map((d, i) => {
+    const face = new THREE.MeshStandardMaterial({ color: 0x2a221a, roughness: .5 });
+    const mesh = new THREE.Mesh(geo, [edge, edge, edge, edge, face, backMat]); mesh.castShadow = true; mesh.receiveShadow = true;
+    const group = new THREE.Group(); group.add(mesh); scene.add(group);
+    return { i, d, mesh, group, face, loaded: false, order: i, pos: new THREE.Vector3(0, .1 + i * .0045, 0), ry: 0, flip: 0, sc: REST, lift: 0, jit: (Math.random() - .5) * .12, slot: -1, rev: false, flipping: false };
+  });
+  const loadFace = (c) => { if (c.loaded) return; c.loaded = true; loader.load(AT.img(c.d), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; c.face.map = t; c.face.color.set(0xffffff); c.face.needsUpdate = true; }); };
+
+  const bursts = [];
+  function burst(p) { const n = 46, a = new Float32Array(n * 3), v = []; for (let i = 0; i < n; i++) { a[i*3] = p.x; a[i*3+1] = p.y + .1; a[i*3+2] = p.z; const r = Math.random() * 6.283, s = .6 + Math.random() * 1.8; v.push(Math.cos(r) * s, .8 + Math.random() * 2.2, Math.sin(r) * s); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const m = new THREE.PointsMaterial({ size: .06, color: 0xe3b93c, transparent: true, depthWrite: false }); const pts = new THREE.Points(g, m); scene.add(pts); bursts.push({ pts, v, t: 0 }); }
+
+  // ---------- Pha và tư thế ----------
+  const E = { out: (x) => 1 - Math.pow(1 - x, 3), io: (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }, cl = (x) => Math.max(0, Math.min(1, x));
+  ps = performance.now();
+  function setPhase(p) { phase = p; ps = performance.now(); }
+  window.setPhase = setPhase;
+  function startRitual() {
+    const ids = cards.map((c) => c.i).sort(() => Math.random() - .5); cards.forEach((c) => { c.order = ids.indexOf(c.i); });
+    setPhase('ritual'); ui(); setTimeout(() => { setPhase('shuffled'); ui(); }, reduce ? 200 : 3400);
+  }
+  function resetCards() { picked.forEach((c) => { c.slot = -1; c.flipping = false; c.rev = false; }); picked = []; resultsShown = false; document.querySelectorAll('.slot').forEach((s) => s.classList.remove('on')); }
+  function buildSlots() { $('slots').innerHTML = [...Array(Q.n).keys()].map((k) => `<div class="stage-ui slot" id="sl${k}"><div class="p">${POS[Q.n][k]}</div><div class="n"></div><div class="o"></div></div>`).join(''); }
+  function reveal() {
+    setPhase('revealed'); buildSlots(); ui();
+    picked.forEach((c, k) => setTimeout(() => {
+      c.rev = Math.random() < .5; c.flipping = true; const [sx, sz] = FINAL[Q.n][k]; burst(new THREE.Vector3(sx, .3, sz));
+      const el = $('sl' + k); el.querySelector('.n').textContent = c.d.name; el.querySelector('.o').textContent = c.rev ? 'Lá ngược' : 'Lá xuôi'; el.classList.add('on');
+      if (k === Q.n - 1) setTimeout(() => { picked = picked.map((x) => x); showResultsFrom3D(); }, reduce ? 0 : 1300);
+    }, reduce ? 0 : 500 + k * 750));
+  }
+  function showResultsFrom3D() { window.__picked3d = picked; picked = picked.map((c) => ({ d: c.d, rev: c.rev, _c: c })); showResults(); picked = picked.map((x) => x._c); }
+
+  const PILE = [0, 0], tmp = new THREE.Vector3();
+  function pose(c, now) {
+    const t = (now - ps) / 1000, i = c.order, o = { x: 0, y: 0, z: 0, ry: 0, flip: 0, sc: REST, k: 7 };
+    const pile = () => { o.x = PILE[0]; o.y = D / 2 + i * .0048; o.z = PILE[1]; o.ry = c.jit; };
+    if (c.slot >= 0) {
+      if (phase === 'revealed') { const [sx, sz] = FINAL[Q.n][c.slot]; o.x = sx; o.z = sz; o.sc = FSC[Q.n]; o.ry = c.rev && c.flipping ? Math.PI : 0; o.flip = c.flipping ? 1 : 0; o.y = c.flipping ? D / 2 : .55; o.k = 6; }
+      else { o.x = (c.slot - (Q.n - 1) / 2) * 1.6; o.z = -3.2; o.sc = .95; o.y = .55; o.k = 7; }
+      return o;
+    }
+    if (phase === 'ask' || phase === 'pile' || phase === 'shuffled') pile();
+    else if (phase === 'ritual') {
+      o.k = 13; const T1 = .7, T2 = 2.0, s = (i / N) * .5;
+      if (t < T1) { const u = E.io(cl((t - s * .3) / (T1 - .2))), a = i * .42 + t * 7; o.x = Math.cos(a) * 1.15 * u; o.z = Math.sin(a) * 1.15 * u; o.y = .2 + u * (1.3 + (i % 6) * .05); o.ry = a + Math.PI / 2; }
+      else if (t < T2) { const u = cl((t - T1) / (T2 - T1)), r = Math.sqrt((i + .5) / N) * (narrow ? 4.6 : 6.4) * E.out(u), a = i * 2.39996 + t * .9; o.x = Math.cos(a) * r; o.z = Math.sin(a) * r * .62; o.y = .35 + Math.sin(u * Math.PI) * (.5 + ((i * 37) % 10) / 10 * 1.6); o.ry = a + t * 2.2; }
+      else { const u = E.io(cl((t - T2 - s * .7) / .85)), r = Math.sqrt((i + .5) / N) * (narrow ? 4.6 : 6.4), a = i * 2.39996 + T2 * .9; o.x = Math.cos(a) * r * (1 - u); o.z = Math.sin(a) * r * .62 * (1 - u); o.y = .35 + (D / 2 + i * .0048 - .35) * u + Math.sin((1 - u) * Math.PI) * .2; o.ry = a * (1 - u) + c.jit * u; }
+    } else {                                                       // fan, revealed (bài còn lại trôi ra khỏi bàn)
+      const ROW = 26, row = Math.floor(i / ROW), k = (i % ROW) / (ROW - 1), kk = (k - .5) * 2, w = narrow ? 7.4 : 12.8;
+      o.x = kk * w / 2; o.z = (narrow ? [1.4, 3.2, 5] : [.55, 2.05, 3.55])[row] + kk * kk * .6 + (phase === 'revealed' ? 9 : 0); o.y = D / 2 + row * .03 + k * .03; o.ry = -kk * .3 + c.jit * .3; o.k = phase === 'revealed' ? 4 : 9; o.sc = .78;
+    }
+    return o;
+  }
+
+  const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(); let hovered = null;
+  const setNdc = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
+  canvas.addEventListener('pointermove', setNdc); canvas.addEventListener('pointerleave', () => ndc.set(9, 9));
+  const pick = () => { ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(cards.filter((c) => c.slot < 0).map((c) => c.mesh), false)[0]; return h ? cards.find((c) => c.mesh === h.object) : null; };
+  canvas.addEventListener('click', (e) => {
+    if (phase !== 'fan') return; setNdc(e); const c = pick(); if (!c) return;
+    if (c.slot >= 0) { picked = picked.filter((x) => x !== c); c.slot = -1; picked.forEach((x, k) => (x.slot = k)); }
+    else if (picked.length < Q.n) { c.slot = picked.length; picked.push(c); loadFace(c); }
+    ui();
+  });
+
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = narrow ? 46 : 34; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(stage); resize();
+  let visible = true; new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(stage);
+  const damp = (v, t, k, dt) => v + (t - v) * (1 - Math.exp(-k * dt));
+  let last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame); if (!visible) { last = now; return; }
+    const dt = Math.min((now - last) / 1000, .05); last = now;
+    camera.position.copy(camBase); camera.lookAt(camLook);
+    hovered = phase === 'fan' ? pick() : null; canvas.style.cursor = hovered ? 'pointer' : 'default';
+    for (const c of cards) {
+      const o = pose(c, now), k = reduce ? 99 : o.k;
+      c.pos.x = damp(c.pos.x, o.x, k, dt); c.pos.z = damp(c.pos.z, o.z, k, dt); c.pos.y = damp(c.pos.y, o.y, k, dt);
+      c.lift = damp(c.lift, c === hovered ? 1 : 0, 12, dt);
+      let dr = o.ry - c.ry; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); c.ry += dr * (1 - Math.exp(-k * dt));
+      c.flip = damp(c.flip, o.flip, reduce ? 99 : 5, dt); c.sc = damp(c.sc, o.sc, k, dt);
+      c.group.position.set(c.pos.x, c.pos.y + c.lift * .45 + Math.sin(Math.PI * Math.min(1, c.flip)) * .6, c.pos.z);
+      c.group.rotation.y = c.ry; c.mesh.rotation.x = THREE.MathUtils.lerp(Math.PI / 2, -Math.PI / 2, E.io(cl(c.flip))) - c.lift * .1; c.group.scale.setScalar(c.sc); c.mesh.castShadow = c.lift < .5;
+    }
+    for (let b = bursts.length - 1; b >= 0; b--) { const B = bursts[b]; B.t += dt; const pa = B.pts.geometry.attributes.position;
+      for (let i = 0; i < pa.count; i++) { pa.array[i*3] += B.v[i*3] * dt; pa.array[i*3+1] += (B.v[i*3+1] - B.t * 3.2) * dt; pa.array[i*3+2] += B.v[i*3+2] * dt; }
+      pa.needsUpdate = true; B.pts.material.opacity = Math.max(0, 1 - B.t / 1.4); if (B.t > 1.4) { scene.remove(B.pts); B.pts.geometry.dispose(); B.pts.material.dispose(); bursts.splice(b, 1); } }
+    if (phase === 'revealed') for (let k = 0; k < Q.n; k++) { const el = $('sl' + k); if (!el) continue; const [sx, sz] = FINAL[Q.n][k]; tmp.set(sx, 0, sz + .86 * FSC[Q.n] + .2).project(camera); const r = stage.getBoundingClientRect(); el.style.left = ((tmp.x + 1) / 2 * stage.clientWidth) + 'px'; el.style.top = ((1 - tmp.y) / 2 * stage.clientHeight) + 'px'; }
+    renderer.render(scene, camera);
+  }
+  ui(); requestAnimationFrame(frame);
+
+  window.__demo = {
+    phase: () => phase,
+    ask: (txt, theme, n) => { q.value = txt; $('qc').textContent = txt.length; document.querySelector(`#themes [data-v="${theme}"]`).click(); document.querySelector(`#spreads [data-v="${n}"]`).click(); $('askf').requestSubmit(); },
+    shuffle: () => main.click(), fan: () => main.click(),
+    pick: (ids) => ids.forEach((id) => { const c = cards[id]; if (c.slot < 0 && picked.length < Q.n) { c.slot = picked.length; picked.push(c); loadFace(c); } ui(); }),
+    reveal: () => main.click(),
+  };
+});
+</script>
+</body>
+</html>

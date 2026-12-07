@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập · AnhsTarot</title>
+<meta name="theme-color" content="#0b0c0b">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-page="login">
+<main class="wrap page-top" style="max-width:560px">
+  <p class="eyebrow" data-in>Tài khoản</p>
+  <h1 class="h-xl" style="font-size:clamp(40px,5vw,64px);margin-top:16px" data-in>Đăng nhập để <em>lưu lịch sử</em></h1>
+  <p class="lede" data-in>Đăng nhập bằng Google để xem lại các lần rút bài trên mọi thiết bị. Bạn vẫn dùng được toàn bộ tính năng khi chưa đăng nhập.</p>
+  <div class="panel" style="margin-top:36px" data-in>
+    <button class="btn" id="g" type="button" style="width:100%;justify-content:space-between">Tiếp tục với Google <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    <p class="muted" style="font-size:14px;margin:16px 0 0">Bản demo chưa nối đăng nhập thật. Lịch sử hiện lưu trong trình duyệt này.</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px" data-in>
+    <a class="btn-ghost" href="tarot.html">Bói không cần tài khoản</a>
+    <a class="btn-ghost" href="lich-su.html">Xem lịch sử trong máy này</a>
+  </div>
+</main>
+<script src="shell.js"></script>
+<script>document.getElementById('g').addEventListener('click',()=>AT.toast('Demo: đăng nhập Google chưa được nối'))</script>
+</body>
+</html>

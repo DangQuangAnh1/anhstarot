@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"><title>Lá bài · Quản trị AnhsTarot</title></head>
+<body>
+<main>
+  <div class="a-head"><div><h1>Lá bài</h1><p>Chọn một lá ở danh sách, sửa nội dung rồi bấm Lưu. Lưu xong, website hiện nội dung mới ngay.</p></div></div>
+  <div class="ed">
+    <aside class="ed-list" aria-label="Danh sách lá bài">
+      <div class="tools"><input class="a-input" id="q" type="search" placeholder="Tìm tên lá (VD: mặt trăng)" autocomplete="off" aria-label="Tìm lá bài"><div class="chipbar" id="groups"></div></div>
+      <ul id="list"></ul>
+    </aside>
+    <section class="ed-main" id="form"><div class="a-card"><b>Chọn một lá ở danh sách bên trái.</b><p class="help">Lá có chấm vàng là lá bạn đã từng chỉnh sửa.</p></div></section>
+  </div>
+  <div class="savebar" id="bar"><span class="msg" id="barmsg"></span><button class="abtn" type="button" id="discard">Hủy thay đổi</button><button class="abtn primary" type="button" id="save">Lưu thay đổi <kbd>Ctrl+S</kbd></button></div>
+</main>
+<script src="/js/admin.js"></script>
+<script>
+AD.boot('cards');
+const { h, api, toast } = AD;
+const FIELDS = {
+  info: [['name_vn', 'Tên tiếng Việt', 'Tên lá bài hiển thị trên website.', 'input'], ['description_vn', 'Mô tả lá bài', 'Đoạn giới thiệu chung, hiện ở đầu trang chi tiết của lá.']],
+  up: [['upright_general_vn', 'Tổng quát'], ['upright_love_vn', 'Tình yêu'], ['upright_career_vn', 'Sự nghiệp'], ['upright_finances_vn', 'Tài chính']],
+  rev: [['reversed_general_vn', 'Tổng quát'], ['reversed_love_vn', 'Tình yêu'], ['reversed_career_vn', 'Sự nghiệp'], ['reversed_finances_vn', 'Tài chính']],
+  time: [['time_past_vn', 'Quá khứ', 'Ý nghĩa khi lá nằm ở vị trí quá khứ.'], ['time_present_vn', 'Hiện tại'], ['time_future_vn', 'Tương lai'], ['yes_no_answer_vn', 'Trả lời Có / Không (ngắn)', 'Ví dụ: Có, Không, Có thể.', 'input'], ['yes_no_explanation_vn', 'Giải thích câu trả lời Có / Không']],
+};
+const TABS = [['info', 'Thông tin'], ['up', 'Lá xuôi'], ['rev', 'Lá ngược'], ['kw', 'Từ khóa'], ['time', 'Thời gian và Có/Không'], ['faq', 'Câu hỏi thường gặp']];
+const norm = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase();
+const listEl = document.getElementById('list'), form = document.getElementById('form'), bar = document.getElementById('bar'), msg = document.getElementById('barmsg');
+const saveBtn = document.getElementById('save'), discardBtn = document.getElementById('discard');
+let rows = [], group = 'all', current = null, tab = 'info', cur = null, ctl = [];  // ctl: [{el, orig, tab, kind, ...}]
+
+const changed = () => ctl.filter((c) => c.el.value !== c.orig);
+function refresh() {
+  const ch = changed(), n = ch.length;
+  ctl.forEach((c) => { const on = c.el.value !== c.orig; c.el.classList.toggle('a-changed', on); c.wrap && c.wrap.classList.toggle('changed', on); });
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('has', ch.some((c) => c.tab === b.dataset.t)));
+  bar.classList.toggle('on', n > 0); msg.textContent = n ? 'Có ' + n + ' thay đổi chưa lưu' : '';
+}
+addEventListener('beforeunload', (e) => { keepEdits(); if (Object.keys(stash).length) e.preventDefault(); });
+addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+
+function listRender() {
+  const q = norm(document.getElementById('q').value.trim());
+  const vis = rows.filter((r) => (group === 'all' || r.grp === group) && (!q || norm(r.name_vn + ' ' + r.name).includes(q)));
+  listEl.replaceChildren(...(vis.length ? vis.map((r) => h('li', {}, h('button', { type: 'button', 'data-id': r.id, class: r.id === current ? 'on' : '', onclick: () => open(r.id) },
+    h('img', { src: '/deck/thumb/' + r.image_url.split('/').pop(), alt: '', loading: 'lazy' }), h('span', {}, h('span', { class: 'nm' }, r.name_vn || r.name), h('span', { class: 'en' }, r.name)), r.edited ? h('span', { class: 'dot', title: 'Đã chỉnh sửa' }) : null))) : [h('li', { class: 'empty', style: 'padding:14px' }, 'Không có lá nào khớp.')]));
+}
+function groups() {
+  const names = ['all', ...new Set(rows.map((r) => r.grp))], label = (g) => g === 'all' ? 'Tất cả' : g;
+  document.getElementById('groups').replaceChildren(...names.map((g) => h('button', { type: 'button', class: g === group ? 'on' : '', onclick: () => { group = g; groups(); listRender(); } }, label(g))));
+}
+
+function textField(key, label, hint, kind, value, tabId) {
+  const el = kind === 'input' ? h('input', { class: 'a-input', id: 'f_' + key, type: 'text', maxlength: 20000 }) : h('textarea', { class: 'a-text', id: 'f_' + key, maxlength: 20000 });
+  el.value = value || '';
+  const count = h('span', {}, ''), undo = h('button', { type: 'button', class: 'alink undo', onclick: () => { el.value = c.orig; if (kind !== 'input') AD.grow(el); count.textContent = len(); refresh(); } }, 'Hoàn lại bản cũ');
+  const len = () => (el.value.length ? el.value.length.toLocaleString('vi-VN') + ' ký tự' : 'Để trống');
+  count.textContent = len();
+  const wrap = h('div', { class: 'a-field' }, h('div', { class: 'top' }, h('label', { for: 'f_' + key }, label), undo), hint && h('div', { class: 'hnt' }, hint), el, h('div', { class: 'meta' }, count));
+  const c = { el, orig: el.value, tab: tabId, wrap, key };
+  el.addEventListener('input', () => { if (kind !== 'input') AD.grow(el); count.textContent = len(); refresh(); });
+  ctl.push(c); return wrap;
+}
+
+function pane(c) {
+  const fieldsTab = (id) => FIELDS[id].map(([k, l, hnt, kind]) => textField(k, l, hnt, kind, c[k], id));
+  const p = {
+    info: () => fieldsTab('info'), up: () => [h('p', { class: 'help', style: 'margin:-6px 0 18px' }, 'Ý nghĩa khi lá bài xuất hiện ở chiều xuôi, theo từng chủ đề người dùng chọn.'), ...fieldsTab('up')],
+    rev: () => [h('p', { class: 'help', style: 'margin:-6px 0 18px' }, 'Ý nghĩa khi lá bài xuất hiện ở chiều ngược.'), ...fieldsTab('rev')], time: () => fieldsTab('time'),
+    kw: () => ['upright', 'reversed'].map((type) => h('div', { style: 'margin-bottom:26px' }, h('h3', { style: 'font:600 15px var(--sans);margin:0 0 4px' }, type === 'upright' ? 'Từ khóa lá xuôi' : 'Từ khóa lá ngược'), h('p', { class: 'help', style: 'margin:0 0 12px' }, 'Chữ nhỏ phía trên mỗi ô là từ gốc tiếng Anh. Bạn sửa phần tiếng Việt.'),
+      h('div', { class: 'kw-wrap' }, c.keywords.filter((k) => k.type === type).map((k) => {
+        const el = h('input', { class: 'a-input', type: 'text', maxlength: 100, id: 'k_' + k.id }); el.value = k.keyword_vn || '';
+        const wrap = h('div', { class: 'a-field' }, h('label', { for: 'k_' + k.id }, k.keyword), el); const ctrl = { el, orig: el.value, tab: 'kw', wrap, kw: k.id };
+        el.addEventListener('input', refresh); ctl.push(ctrl); return wrap; })))),
+    faq: () => [h('p', { class: 'help', style: 'margin:-6px 0 18px' }, 'Các câu hỏi thường gặp hiện ở cuối trang chi tiết của lá.'), ...c.faqs.map((f, i) => { const q = textField('faq_q_' + f.id, 'Câu hỏi ' + (i + 1), '', 'input', f.question_vn, 'faq'), a = textField('faq_a_' + f.id, 'Trả lời', '', 'area', f.answer_vn, 'faq');
+      ctl.find((x) => x.el === q.querySelector('input')).faq = { id: f.id, part: 'q' }; ctl.find((x) => x.el === a.querySelector('textarea')).faq = { id: f.id, part: 'a' }; return h('div', { class: 'faq-item' }, q, a); })],
+  };
+  return p[tab]();
+}
+
+// Giữ giá trị đang nhập khi chuyển tab: ô đã sửa được cất vào stash theo khóa rồi nạp lại khi dựng tab.
+let stash = {};
+function keyOf(x) { return x.key || (x.kw ? 'kw' + x.kw : x.faq ? 'faq' + x.faq.id + x.faq.part : ''); }
+function keepEdits() { ctl.forEach((x) => { const k = keyOf(x); if (x.el.value !== x.orig) stash[k] = x.el.value; else delete stash[k]; }); }
+
+function render(c) {
+  ctl = [];
+  const i = rows.findIndex((r) => r.id === c.id), prev = rows[i - 1], next = rows[i + 1];
+  const body = h('div', { class: 'tabpane' }, pane(c));
+  form.replaceChildren(
+    h('div', { class: 'a-card ed-top' }, h('img', { src: '/deck/thumb/' + c.image_url.split('/').pop(), alt: c.name }),
+      h('div', { class: 'ttl' }, h('h2', {}, c.name_vn || c.name), h('p', {}, c.name + ' · lá số ' + c.id), h('div', { class: 'nav' },
+        h('button', { class: 'abtn sm', type: 'button', disabled: !prev, onclick: () => prev && open(prev.id) }, '‹ Lá trước'), h('button', { class: 'abtn sm', type: 'button', disabled: !next, onclick: () => next && open(next.id) }, 'Lá sau ›'),
+        h('a', { class: 'abtn sm', href: '/cards/' + c.slug, target: '_blank', rel: 'noopener' }, 'Xem trên website ↗')))),
+    h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([id, label]) => h('button', { type: 'button', role: 'tab', 'data-t': id, 'aria-selected': String(id === tab), onclick: () => switchTab(id) }, label, h('i', { class: 'dot' })))),
+    body);
+  ctl.forEach((x) => { const key = keyOf(x); if (key in stash) x.el.value = stash[key]; x.el.dispatchEvent(new Event('input')); });
+  refresh();
+}
+function switchTab(id) { keepEdits(); tab = id; render(cur); }
+
+async function open(id, force) {
+  if (!force && cur && (Object.keys(stash).length || changed().length)) {
+    keepEdits();
+    if (Object.keys(stash).length) {
+      const a = await AD.confirm({ title: 'Lá này có thay đổi chưa lưu', text: 'Bạn muốn lưu các thay đổi trước khi chuyển sang lá khác?', ok: 'Lưu rồi chuyển', extra: 'Bỏ thay đổi', cancel: 'Ở lại' });
+      if (a === 'cancel') return;
+      if (a === 'ok') { if (!(await save(true))) return; }
+    }
+  }
+  stash = {};
+  try { cur = await api('GET', '/api/admin/cards/' + id); } catch (e) { toast(e.message, true); return; }
+  current = id; history.replaceState(null, '', '#' + id); tab = tab || 'info'; render(cur); listRender();
+  scrollTo({ top: 0 });
+}
+discardBtn.addEventListener('click', async () => { if (await AD.confirm({ title: 'Hủy mọi thay đổi?', text: 'Nội dung bạn vừa sửa ở lá này sẽ quay về bản đã lưu.', ok: 'Hủy thay đổi', danger: true, cancel: 'Giữ lại' }) === 'ok') { stash = {}; render(cur); } });
+saveBtn.addEventListener('click', () => save());
+
+async function save(quiet) {
+  keepEdits();
+  const body = { fields: {}, keywords: [], faqs: [] }, faqEdits = {};
+  // Các ô của tab đang mở nằm trong ctl, ô của tab khác nằm trong stash theo khóa.
+  const all = { ...stash };
+  for (const [k, v] of Object.entries(all)) {
+    if (k.startsWith('kw')) body.keywords.push({ id: +k.slice(2), keywordVn: v });
+    else if (k.startsWith('faq_q_') || k.startsWith('faq_a_')) { const id = +k.slice(6); (faqEdits[id] = faqEdits[id] || {})[k[4]] = v; }
+    else body.fields[k] = v;
+  }
+  for (const [id, e] of Object.entries(faqEdits)) { const f = cur.faqs.find((x) => x.id === +id); body.faqs.push({ id: +id, questionVn: e.q ?? f.question_vn ?? '', answerVn: e.a ?? f.answer_vn ?? '' }); }
+  if (!body.keywords.length) delete body.keywords; if (!body.faqs.length) delete body.faqs;
+  saveBtn.disabled = true;
+  try {
+    await api('PUT', '/api/admin/cards/' + current, body); stash = {};
+    if (!quiet) toast('Đã lưu. Website đã hiện nội dung mới.');
+    cur = await api('GET', '/api/admin/cards/' + current); render(cur);
+    const r = rows.find((x) => x.id === current); if (r) { r.edited = true; r.name_vn = cur.name_vn; } listRender();
+    return true;
+  } catch (e) { toast(e.message, true); return false; } finally { saveBtn.disabled = false; }
+}
+
+document.getElementById('q').addEventListener('input', listRender);
+api('GET', '/api/admin/cards').then((r) => { rows = r; groups(); listRender(); const id = +location.hash.slice(1); if (!isNaN(id) && location.hash) open(id); }).catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

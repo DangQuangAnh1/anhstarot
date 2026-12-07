@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"><title>Góp ý · Quản trị AnhsTarot</title></head>
+<body>
+<main>
+  <div class="a-head"><div><h1>Góp ý của người dùng</h1><p id="sub">Những góp ý gửi từ trang Thông tin của website, mới nhất ở trên.</p></div></div>
+  <div class="toolbar"><input class="a-input" id="q" type="search" placeholder="Tìm trong góp ý…" aria-label="Tìm trong góp ý"><span class="help" id="count"></span></div>
+  <div id="list"></div>
+</main>
+<script src="/js/admin.js"></script>
+<script>
+AD.boot('feedback');
+const { h } = AD; let all = [];
+const parse = (m) => { const r = /^\[(.+?)\]\s*([\s\S]*)$/.exec(m || ''); return r ? { type: r[1], text: r[2] } : { type: '', text: m || '' }; };
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase(), rows = all.filter((f) => !q || (f.message + ' ' + (f.email || '')).toLowerCase().includes(q));
+  document.getElementById('count').textContent = all.length ? rows.length + ' / ' + all.length + ' góp ý' : '';
+  document.getElementById('list').replaceChildren(...(rows.length ? rows.map((f) => {
+    const p = parse(f.message);
+    const del = h('button', { class: 'abtn danger sm', type: 'button', onclick: async () => {
+      if (await AD.confirm({ title: 'Xóa góp ý này?', text: 'Góp ý sẽ bị xóa vĩnh viễn và không khôi phục được.', ok: 'Xóa góp ý', danger: true }) !== 'ok') return;
+      try { await AD.api('DELETE', '/api/admin/feedback/' + f.id); all = all.filter((x) => x.id !== f.id); render(); AD.toast('Đã xóa góp ý'); } catch (e) { AD.toast(e.message, true); }
+    } }, 'Xóa');
+    return h('article', { class: 'a-card fb' },
+      h('div', { class: 'who' }, p.type && h('span', { class: 'badge gold' }, p.type), h('span', { title: f.created_at ? new Date(+f.created_at).toLocaleString('vi-VN') : '' }, AD.ago(f.created_at)), f.email ? h('span', {}, f.email) : h('span', {}, 'Không để lại email')),
+      h('div', { style: 'display:flex;gap:8px' }, f.email && h('a', { class: 'abtn sm', href: 'mailto:' + f.email }, 'Trả lời'), del),
+      h('div', { class: 'msg' }, p.text));
+  }) : [h('div', { class: 'a-card', style: 'text-align:center;padding:48px 20px' }, h('b', {}, all.length ? 'Không có góp ý nào khớp.' : 'Chưa có góp ý nào.'), h('p', { class: 'help' }, all.length ? 'Thử từ khóa khác.' : 'Khi người dùng gửi góp ý từ trang Thông tin của website, chúng sẽ hiện ở đây.'))]));
+}
+document.getElementById('q').addEventListener('input', render);
+AD.api('GET', '/api/admin/feedback').then((l) => { all = l; render(); }).catch((e) => AD.toast(e.message, true));
+</script>
+</body>
+</html>

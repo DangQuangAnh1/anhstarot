@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"><title>Nội dung khác · Quản trị AnhsTarot</title></head>
+<body>
+<main>
+  <div class="a-head"><div><h1>Nội dung khác</h1><p>Phần ý nghĩa dùng cho Bát tự, Tử vi, Vận trình và các prompt luận giải.</p></div></div>
+  <div class="tabs" role="tablist" style="margin-bottom:20px"><button type="button" role="tab" data-t="m" aria-selected="true">Ý nghĩa Can Chi</button><button type="button" role="tab" data-t="p" aria-selected="false">Prompt luận giải</button></div>
+  <div id="pm" class="side-split"><nav class="vlist" id="cats" aria-label="Nhóm ý nghĩa"></nav><div id="items"></div></div>
+  <div id="pp" hidden></div>
+</main>
+<script src="/js/admin.js"></script>
+<script>
+AD.boot('content');
+const { h, api, toast } = AD;
+const NAME = { nap_am: 'Nạp âm (30 mệnh)', con_giap: 'Con giáp', can: 'Thiên can', season: 'Mùa (vượng suy)', thap_than: 'Thập thần', tru_role: 'Vai trò 4 trụ' };
+const KIND = { tarot: 'Tarot', tuvi: 'Tử vi', batu: 'Bát tự', vantrinh: 'Vận trình 10 năm', ngay_cuoi: 'Xem ngày cưới' };
+document.querySelectorAll('.tabs button').forEach((t) => t.addEventListener('click', () => { document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === t)); document.getElementById('pm').hidden = t.dataset.t !== 'm'; document.getElementById('pp').hidden = t.dataset.t !== 'p'; if (t.dataset.t === 'm') grow(); }));
+const grow = () => document.querySelectorAll('#items textarea').forEach(AD.grow);
+
+/** Một khối sửa: nút Lưu chỉ bật khi có thay đổi, và báo rõ đã lưu hay chưa. */
+function editor({ title, subtitle, fields, onSave }) {
+  const state = h('span', { class: 'state' }, ''), btn = h('button', { class: 'abtn primary sm', type: 'button', disabled: true }, 'Lưu');
+  const dirty = () => fields.some((f) => f.el.value !== f.orig);
+  const upd = () => { const d = dirty(); btn.disabled = !d; state.className = 'state'; state.textContent = d ? 'Chưa lưu' : ''; fields.forEach((f) => f.el.classList.toggle('a-changed', f.el.value !== f.orig)); };
+  fields.forEach((f) => { f.orig = f.el.value; f.el.addEventListener('input', () => { if (f.el.tagName === 'TEXTAREA') AD.grow(f.el); upd(); }); });
+  btn.addEventListener('click', async () => { btn.disabled = true; try { await onSave(); fields.forEach((f) => { f.orig = f.el.value; }); upd(); state.className = 'state ok'; state.textContent = 'Đã lưu'; toast('Đã lưu: ' + title); } catch (e) { toast(e.message, true); upd(); } });
+  return h('section', { class: 'a-card item' }, h('div', { class: 'row' }, h('div', {}, h('div', { class: 'key' }, title), subtitle && h('div', { class: 'help', style: 'margin:0' }, subtitle)), h('div', { style: 'display:flex;gap:12px;align-items:center' }, state, btn)),
+    fields.map((f) => h('div', { class: 'a-field', style: 'margin-bottom:12px' }, f.label && h('div', { class: 'top' }, h('label', {}, f.label)), f.help && h('div', { class: 'hnt' }, f.help), f.el)));
+}
+const text = (v, max) => { const el = h('textarea', { class: 'a-text', maxlength: max }); el.value = v ?? ''; return el; };
+const line = (v, max) => { const el = h('input', { class: 'a-input', type: 'text', maxlength: max }); el.value = v ?? ''; return el; };
+
+let cur = null;
+async function showCat(c) {
+  cur = c; document.querySelectorAll('#cats button').forEach((b) => b.classList.toggle('on', b.dataset.c === c));
+  try {
+    const d = await api('GET', '/api/admin/meanings?category=' + encodeURIComponent(c));
+    document.getElementById('items').replaceChildren(...d.items.map((it) => { const label = line(it.label, 150), body = text(it.meaning, 5000);
+      return editor({ title: it.meaning_key, subtitle: NAME[c], fields: [{ el: label, label: 'Tiêu đề ngắn' }, { el: body, label: 'Ý nghĩa' }], onSave: () => api('PUT', '/api/admin/meanings/' + it.id, { label: label.value, meaning: body.value }) }); }));
+    grow();
+  } catch (e) { toast(e.message, true); }
+}
+api('GET', '/api/admin/meanings').then((d) => {
+  document.getElementById('cats').replaceChildren(...d.categories.map((c) => h('button', { type: 'button', 'data-c': c.category, onclick: () => showCat(c.category) }, NAME[c.category] || c.category, h('span', { class: 'cnt' }, c.n))));
+  if (d.categories[0]) showCat(d.categories[0].category);
+}).catch((e) => toast(e.message, true));
+
+api('GET', '/api/admin/prompts').then((list) => {
+  document.getElementById('pp').replaceChildren(h('p', { class: 'help', style: 'margin:0 0 16px;max-width:46rem' }, 'Prompt là lời dặn cố định gửi cho mô hình khi luận giải. Sửa cẩn thận: thay đổi ảnh hưởng đến mọi kết quả luận giải của loại bói đó.'),
+    ...list.map((p) => { const ta = text(p.system_prompt, 8000), mt = line(p.max_tokens, 5), tp = line(p.temperature, 5); mt.type = 'number'; tp.type = 'number'; mt.min = 100; mt.max = 4000; mt.step = 50; tp.min = 0; tp.max = 1.5; tp.step = 0.05;
+      const e = editor({ title: 'Prompt · ' + (KIND[p.kind] || p.kind), fields: [{ el: ta, label: 'Nội dung prompt' }, { el: mt, label: 'Độ dài tối đa của câu trả lời (max_tokens)', help: 'Từ 100 đến 4000. Càng lớn thì câu trả lời càng dài và tốn nhiều hơn.' }, { el: tp, label: 'Mức sáng tạo (temperature)', help: 'Từ 0 đến 1,5. Gần 0 thì câu chữ ổn định, càng cao thì càng đa dạng.' }],
+        onSave: () => api('PUT', '/api/admin/prompts/' + p.kind, { systemPrompt: ta.value, maxTokens: +mt.value, temperature: +tp.value }) }); return e; }));
+}).catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

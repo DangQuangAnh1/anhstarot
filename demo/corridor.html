@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnhsTarot · Demo hành lang bài</title>
+<meta name="theme-color" content="#0a0908">
+<link rel="stylesheet" href="fonts.css">
+<style>
+html, body { background: #0a0908; color: #ece4d2; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+.gone { opacity: 0 !important; pointer-events: none; }
+:root { --fg: 236 228 210; --ink: rgb(var(--fg)); --ink-60: rgb(var(--fg) / .64); --ink-40: rgb(var(--fg) / .44); --line: rgb(var(--fg) / .14);
+  --serif: "Playfair Display", Georgia, serif; --sans: "Inter", system-ui, sans-serif; --out: cubic-bezier(.22, 1, .36, 1); }
+* { box-sizing: border-box; }
+::selection { background: rgb(var(--fg) / .22); }
+body { margin: 0; font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+/* Chiều dài hành lang = chiều cao trang. Canvas đứng yên, cuộn thì camera đi */
+.track { height: 760vh; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.grain { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.vignette { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(10 9 8 / .85)); }
+
+.ui { position: fixed; z-index: 5; pointer-events: none; }
+.ui a, .ui button { pointer-events: auto; }
+.top { top: 0; left: 0; right: 0; height: 84px; padding: 0 clamp(20px, 4.5vw, 72px); display: flex; align-items: center; justify-content: space-between; }
+.logo { font: 400 24px/1 var(--serif); letter-spacing: -.03em; }
+.btn { display: inline-flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #14110d; font: 500 14px var(--sans); text-decoration: none; transition: transform .2s; }
+.btn:active { transform: scale(.97); }
+
+/* Tên lá đang đứng trước camera */
+.now { left: 0; right: 0; bottom: clamp(88px, 13vh, 130px); text-align: center; }
+.now-no { font: italic 400 20px var(--serif); color: var(--ink-60); }
+.now-name { font: 400 clamp(40px, 5.2vw, 76px)/1 var(--serif); letter-spacing: -.035em; margin: 6px 0 0; }
+.now-name, .now-no { transition: opacity .5s var(--out), transform .6s var(--out), filter .5s var(--out); }
+.swap .now-name, .swap .now-no { opacity: 0; transform: translateY(14px); filter: blur(8px); }
+.now-kw { margin: 14px 0 0; color: var(--ink-60); max-width: 22rem; font-size: 15px; }
+
+/* Tiến độ: 22 vạch */
+.prog { right: clamp(20px, 4.5vw, 72px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.prog i { display: block; height: 1.5px; width: 14px; background: var(--ink-40); opacity: .5; transition: width .4s var(--out), opacity .3s, background .3s; }
+.prog i.on { width: 40px; opacity: 1; background: var(--ink); }
+
+.hint { left: 50%; bottom: 28px; transform: translateX(-50%); font: 500 12px var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-40); transition: opacity .6s; text-align: center; }
+.hint::after { content: ""; display: block; width: 1px; height: 28px; margin: 10px auto 0; background: linear-gradient(var(--ink-40), transparent); }
+
+.end { inset: 0; display: grid; place-items: center; text-align: center; opacity: 0; transition: opacity .9s var(--out); }
+.end.on { opacity: 1; }
+.end h2 { font: 400 clamp(40px, 6vw, 92px)/.98 var(--serif); letter-spacing: -.035em; margin: 0; text-shadow: 0 8px 40px rgb(0 0 0 / .7); }
+.end h2 em { color: var(--ink-60); }
+.end p { color: var(--ink-60); margin: 22px auto 30px; max-width: 26rem; }
+.js [data-in] { opacity: 0; }
+@media (max-width: 760px) { .now-kw { display: none; } .prog { display: none; } .top { height: 68px; } .track { height: 560vh; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .js [data-in] { opacity: 1; } }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<div class="track" id="track"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="ui top" data-in>
+  <span class="logo">AnhsTarot</span>
+  <a class="btn" href="#">Rút bài</a>
+</header>
+
+<div class="ui now" aria-live="polite">
+  <div class="now-no" id="no">0</div>
+  <h1 class="now-name" id="name">Kẻ Ngốc</h1>
+</div>
+<div class="ui prog" id="prog" aria-hidden="true"></div>
+<div class="ui hint" id="hint" data-in>Cuộn để đi qua từng lá</div>
+
+<div class="ui end" id="end">
+  <div>
+    <h2>Đến lượt <em>bạn</em><br>rút bài.</h2>
+    <p>Đặt một câu hỏi, rồi tự tay chọn lá của mình.</p>
+    <a class="btn" href="#">Rút bài ngay</a>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "../src/main/resources/static/vendor/three/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const CARDS = [{"img": "../src/main/resources/static/deck/00_Fool.jpg", "name": "Kẻ Ngốc", "no": "0"}, {"img": "../src/main/resources/static/deck/01_Magician.jpg", "name": "Ảo Thuật Gia", "no": "I"}, {"img": "../src/main/resources/static/deck/02_High_Priestess.jpg", "name": "Nữ Tư Tế Tối Cao", "no": "II"}, {"img": "../src/main/resources/static/deck/03_Empress.jpg", "name": "Hoàng Hậu", "no": "III"}, {"img": "../src/main/resources/static/deck/04_Emperor.jpg", "name": "Hoàng Đế", "no": "IV"}, {"img": "../src/main/resources/static/deck/05_Hierophant.jpg", "name": "Giáo Hoàng", "no": "V"}, {"img": "../src/main/resources/static/deck/06_Lovers.jpg", "name": "Cặp Tình Nhân", "no": "VI"}, {"img": "../src/main/resources/static/deck/07_Chariot.jpg", "name": "Cỗ Xe", "no": "VII"}, {"img": "../src/main/resources/static/deck/08_Strength.jpg", "name": "Sức Mạnh", "no": "VIII"}, {"img": "../src/main/resources/static/deck/09_Hermit.jpg", "name": "Ẩn Sĩ", "no": "IX"}, {"img": "../src/main/resources/static/deck/10_Wheel_of_Fortune.jpg", "name": "Vòng Quay May Mắn", "no": "X"}, {"img": "../src/main/resources/static/deck/11_Justice.jpg", "name": "Công Lý", "no": "XI"}, {"img": "../src/main/resources/static/deck/12_Hanged_Man.jpg", "name": "Người Treo Ngược", "no": "XII"}, {"img": "../src/main/resources/static/deck/13_Death.jpg", "name": "Tử Thần", "no": "XIII"}, {"img": "../src/main/resources/static/deck/14_Temperance.jpg", "name": "Tiết Chế", "no": "XIV"}, {"img": "../src/main/resources/static/deck/15_Devil.jpg", "name": "Ác Quỷ", "no": "XV"}, {"img": "../src/main/resources/static/deck/16_Tower.jpg", "name": "Tháp", "no": "XVI"}, {"img": "../src/main/resources/static/deck/17_Star.jpg", "name": "Ngôi Sao", "no": "XVII"}, {"img": "../src/main/resources/static/deck/18_Moon.jpg", "name": "Mặt Trăng", "no": "XVIII"}, {"img": "../src/main/resources/static/deck/19_Sun.jpg", "name": "Mặt Trời", "no": "XIX"}, {"img": "../src/main/resources/static/deck/20_Judgement.jpg", "name": "Phán Quyết", "no": "XX"}, {"img": "../src/main/resources/static/deck/21_World.jpg", "name": "Thế Giới", "no": "XXI"}];
+const N = CARDS.length;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = innerWidth < 760;
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setClearColor(0x0a0908);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0a0908, 5, 17);
+const camera = new THREE.PerspectiveCamera(narrow ? 46 : 34, 1, 0.1, 60);
+
+// Ánh sáng: một đèn ấm chạy theo camera, đủ để lá gần sáng lên và lá xa chìm vào tối
+const lamp = new THREE.PointLight(0xffe2b0, 26, 12, 1.6);
+scene.add(lamp, new THREE.AmbientLight(0xffffff, 0.25));
+
+// ---------- Lá bài ----------
+const W = 1, H = 1.7234, D = 0.025, GAP = 2.7;
+const geo = new THREE.BoxGeometry(W, H, D);
+const edge = new THREE.MeshStandardMaterial({ color: 0xe6dcc4, roughness: 0.9 });
+const backC = document.createElement('canvas'); backC.width = 256; backC.height = 442;
+{ const g = backC.getContext('2d'); g.fillStyle = '#1a1612'; g.fillRect(0, 0, 256, 442);
+  g.strokeStyle = 'rgba(236,228,210,.5)'; g.lineWidth = 3; g.strokeRect(14, 14, 228, 414);
+  g.lineWidth = 1.2; g.strokeStyle = 'rgba(236,228,210,.2)'; for (let r = 18; r < 110; r += 14) { g.beginPath(); g.arc(128, 221, r, 0, 7); g.stroke(); } }
+const backTex = new THREE.CanvasTexture(backC); backTex.colorSpace = THREE.SRGBColorSpace;
+const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.7 });
+const loader = new THREE.TextureLoader();
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+const items = CARDS.map((c, i) => {
+  const face = new THREE.MeshStandardMaterial({ color: 0x241d16, roughness: 0.55, metalness: 0 });
+  loader.load(c.img, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; face.map = t; face.color.set(0xffffff); face.needsUpdate = true; });
+  const mesh = new THREE.Mesh(geo, [edge, edge, edge, edge, face, backMat]);
+  const side = i % 2 === 0 ? -1 : 1;
+  const x = narrow ? side * 1.05 : side * 1.8;
+  const z = -i * GAP;
+  mesh.position.set(x, (Math.sin(i * 1.7) * 0.12), z);
+  mesh.rotation.y = -side * 0.34;   // hơi xoay về phía lối đi
+  mesh.rotation.z = Math.sin(i * 2.3) * 0.025;
+  scene.add(mesh);
+  return { mesh, face, base: mesh.position.clone(), side };
+});
+
+// Sàn phản chiếu nhẹ: một mặt phẳng tối, giúp lối đi có chiều sâu
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, GAP * N + 30),
+  new THREE.MeshStandardMaterial({ color: 0x0d0b09, roughness: 0.6, metalness: 0.3 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, -H / 2 - 0.02, -(GAP * N) / 2); scene.add(floor);
+
+// Bụi sáng rất thưa
+{ const n = narrow ? 120 : 260, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i*3] = (Math.random() - .5) * 8; p[i*3+1] = (Math.random() - .5) * 4; p[i*3+2] = -Math.random() * GAP * N; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.02, color: 0xece4d2, transparent: true, opacity: .45, depthWrite: false }))); }
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// ---------- Cuộn → vị trí camera (làm mượt bằng damp, như bnb) ----------
+const track = document.getElementById('track');
+const startZ = 4.2, endZ = -(N - 1) * GAP - 3.2;
+let target = 0, pos = 0;
+const readScroll = () => { const max = track.scrollHeight - innerHeight; target = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0; };
+addEventListener('scroll', readScroll, { passive: true }); readScroll();
+
+// Con trỏ nghiêng nhẹ camera (parallax)
+const mouse = { x: 0, y: 0 }, sm = { x: 0, y: 0 };
+if (!reduce && matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; });
+
+// ---------- UI ----------
+const noEl = document.getElementById('no'), nameEl = document.getElementById('name');
+const nowEl = document.querySelector('.now'), endEl = document.getElementById('end'), hint = document.getElementById('hint');
+const prog = document.getElementById('prog');
+CARDS.forEach(() => prog.appendChild(document.createElement('i')));
+const ticks = [...prog.children];
+let shown = -1;
+function setNow(i) {
+  if (i === shown) return; shown = i;
+  nowEl.classList.add('swap');
+  setTimeout(() => { noEl.textContent = CARDS[i].no; nameEl.textContent = CARDS[i].name; nowEl.classList.remove('swap'); }, 220);
+  ticks.forEach((t, k) => t.classList.toggle('on', k === i));
+}
+
+// ---------- Vòng lặp ----------
+let last = performance.now();
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  const k = reduce ? 1 : 1 - Math.exp(-3.2 * dt);
+  pos += (target - pos) * k;
+  sm.x += (mouse.x - sm.x) * (1 - Math.exp(-4 * dt)); sm.y += (mouse.y - sm.y) * (1 - Math.exp(-4 * dt));
+
+  const z = startZ + (endZ - startZ) * pos;
+  camera.position.set(sm.x * 0.5, 0.05 - sm.y * 0.25, z);
+  camera.lookAt(sm.x * 0.2, 0, z - 4);
+  lamp.position.set(0, 1.0, z - 0.5);
+
+  // Lá nào gần camera nhất thì sáng nhất; sáng dần khi tới gần, mờ dần khi đã đi qua
+  let near = N - 1, nd = 1e9;
+  items.forEach((it, i) => {
+    const ahead = z - it.base.z;                 // >0: lá nằm phía trước camera
+    const d = Math.abs(ahead - 4.4);
+    if (ahead > 3.2 && ahead < nd) { nd = ahead; near = i; }
+    const f = 1 - clamp01(d / 3.2);
+    it.face.emissive.setScalar(0);
+    it.mesh.position.x = it.base.x - it.side * 0.22 * f;                  // lá nhích vào lối đi khi tới gần
+    it.mesh.rotation.y = -it.side * (0.34 - 0.2 * f);                     // xoay dần ra đối diện camera
+    it.mesh.position.y = it.base.y + 0.05 * f;
+    const s = 1 + 0.06 * f; it.mesh.scale.setScalar(s);
+  });
+  setNow(near);
+  hint.classList.toggle('gone', pos > 0.02);
+  endEl.classList.toggle('on', pos > 0.965);
+  nowEl.classList.toggle('gone', pos > 0.955);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- Vào trang ----------
+document.querySelectorAll('[data-in]').forEach((el, i) => {
+  if (reduce) { el.style.opacity = 1; return; }
+  el.animate([{ opacity: 0, transform: 'translateY(18px)', filter: 'blur(10px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+    { duration: 900, delay: 200 + i * 140, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+});
+setTimeout(() => document.querySelectorAll('[data-in]').forEach((el) => { if (getComputedStyle(el).opacity === '0') el.style.opacity = 1; }), 2800);
+
+window.__demo = { setScroll: (p) => { scrollTo(0, p * (track.scrollHeight - innerHeight)); } };
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnhsTarot · Bói Tarot online, ý nghĩa 78 lá bài</title>
+<meta name="description" content="Đặt câu hỏi, rút bài Tarot và đọc ý nghĩa xuôi, ngược của 78 lá Rider–Waite theo tình yêu, sự nghiệp, tài chính.">
+<meta name="theme-color" content="#0b0c0b">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="site.css">
+<style>
+.hero-copy { left: var(--pad); top: calc(var(--nav-h) + clamp(28px, 7vh, 80px)); max-width: min(30rem, 86vw); transition: opacity .6s var(--out), transform .7s var(--out); }
+.hero-copy h1 { font-size: clamp(42px, 4.9vw, 76px); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 0; }
+.hero-copy h1 span { display: block; }
+.hero-copy .lede { max-width: 26rem; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; align-items: center; }
+.focusing .hero-copy { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+.hint-b { left: 50%; bottom: 26px; transform: translateX(-50%); white-space: nowrap; transition: opacity .4s; }
+.focusing .hint-b { opacity: 0; }
+.finfo { left: var(--pad); bottom: clamp(32px, 7vh, 72px); max-width: 26rem; opacity: 0; transform: translateY(14px); transition: opacity .6s var(--out), transform .7s var(--out); pointer-events: none; }
+.focusing .finfo { opacity: 1; transform: none; }
+.finfo .no { font: italic 400 18px var(--serif); color: var(--gold); }
+.finfo .nm { font: 400 clamp(40px, 5vw, 68px)/1 var(--serif); letter-spacing: -.035em; margin: 6px 0 0; }
+.finfo .en { color: var(--ink-40); margin-top: 6px; }
+.finfo .kw { margin-top: 18px; }
+.finfo .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.lite-box { position: absolute; inset: 0; z-index: 1; display: none; }
+.lite .lite-box { display: block; }
+.lite-box .row { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); display: flex; gap: 18px; }
+.lite-box img { width: clamp(90px, 12vw, 190px); border-radius: 8px; box-shadow: 0 30px 70px rgb(0 0 0 / .6); }
+.lite-box img:nth-child(2) { transform: translateY(-24px); }
+.steps3 { counter-reset: s; }
+.step { padding: 28px 0 8px; border-top: 1px solid var(--line); }
+.step b { display: block; font: 300 clamp(56px, 6vw, 88px)/.9 var(--serif); letter-spacing: -.04em; color: var(--ink-40); }
+.step h3 { font: 400 26px/1.15 var(--serif); letter-spacing: -.02em; margin: 22px 0 10px; }
+.step p { margin: 0; color: var(--ink-60); max-width: 22rem; }
+.way { display: flex; flex-direction: column; justify-content: space-between; min-height: 190px; padding: 24px 26px; border-radius: 22px; background: var(--block); transition: background .3s, transform .4s var(--out); }
+.way:hover { background: rgb(var(--fg) / .09); transform: translateY(-4px); }
+.way h3 { font: 400 26px/1.15 var(--serif); letter-spacing: -.02em; }
+.way p { margin: 8px 0 0; color: var(--ink-60); font-size: 14.5px; }
+.way .go { display: flex; justify-content: space-between; align-items: center; color: var(--ink-60); font-size: 13px; margin-top: 18px; }
+.cta-band { text-align: center; padding: clamp(72px, 9vw, 120px) 0 0; }
+.cta-band h2 { font-size: clamp(36px, 5vw, 72px); line-height: 1.02; letter-spacing: -.035em; max-width: 14em; margin: 0 auto; }
+.cta-band .cta { justify-content: center; margin-top: 32px; }
+@media (max-width: 760px) { .stage .scrim-l { width: 100%; background: linear-gradient(180deg, rgb(11 12 11 / .9), rgb(11 12 11 / .55) 55%, transparent 85%); } .hint-b { display: none; } .hero-copy .lede { display: none; } .hero-copy h1 span { display: inline; } .lite-box .row { display: none; } }
+</style>
+</head>
+<body data-page="home">
+
+<main>
+  <section class="stage" id="stage" aria-label="Bàn bài">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="vig" aria-hidden="true"></div>
+    <div class="scrim-l" aria-hidden="true"></div>
+    <div class="scrim-b" aria-hidden="true"></div>
+
+    <div class="lite-box"><div class="row"><img src="../../src/main/resources/static/deck/thumb/18_Moon.jpg" alt=""><img src="../../src/main/resources/static/deck/thumb/17_Star.jpg" alt=""><img src="../../src/main/resources/static/deck/thumb/19_Sun.jpg" alt=""></div></div>
+
+    <div class="stage-ui hero-copy">
+      <p class="eyebrow" data-in>Tarot Rider–Waite · 78 lá</p>
+      <h1 data-in><span>Hỏi điều</span> <span>bạn đang nghĩ,</span> <span>để <em>lá bài</em> trả lời.</span></h1>
+      <p class="lede" data-in>Đặt câu hỏi, tự tay chọn lá và đọc ý nghĩa xuôi, ngược theo tình yêu, sự nghiệp và tài chính.</p>
+      <div class="cta" data-in>
+        <a class="btn" href="tarot.html">Rút bài <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn-ghost" href="cards.html">Xem 78 lá</a>
+        <button class="btn-glass glass" id="daily" type="button">Lá của hôm nay</button>
+      </div>
+    </div>
+
+    <div class="stage-ui finfo" id="finfo" aria-live="polite">
+      <div class="no" id="f-no"></div><div class="nm" id="f-nm"></div><div class="en" id="f-en"></div>
+      <ul class="kw" id="f-kw"></ul>
+      <div class="row"><a class="btn" id="f-go" href="#">Xem chi tiết lá <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><button class="btn-ghost" id="f-close" type="button">Đặt xuống</button></div>
+    </div>
+    <div class="stage-ui hint hint-b" data-in>Rê chuột để nhấc lá · bấm để lật</div>
+  </section>
+
+  <div class="wrap">
+    <section class="s" id="cach-xem">
+      <div class="sec-head" data-reveal><div><p class="eyebrow">Cách xem</p><h2 class="h-lg" style="margin-top:12px">Ba bước, <em>vài phút</em></h2></div><a class="btn-ghost" href="info.html#huong-dan">Hướng dẫn chi tiết</a></div>
+      <div class="grid-auto steps3" style="gap:0 56px">
+        <div class="step" data-reveal><b>01</b><h3>Hỏi</h3><p>Viết câu hỏi thật cụ thể, chọn chủ đề tình yêu, sự nghiệp, tài chính hoặc tổng quát.</p></div>
+        <div class="step" data-reveal style="transition-delay:.1s"><b>02</b><h3>Xáo và chọn</h3><p>Nghĩ về câu hỏi trong lúc bài chuyển động, rồi tự tay chọn 1, 3 hoặc 5 lá.</p></div>
+        <div class="step" data-reveal style="transition-delay:.2s"><b>03</b><h3>Đọc</h3><p>Lật bài, xem ý nghĩa từng lá xuôi hoặc ngược, lưu kết quả vào lịch sử.</p></div>
+      </div>
+    </section>
+
+    <section class="s" id="loai-xem">
+      <div class="sec-head" data-reveal><div><p class="eyebrow">Các cách xem</p><h2 class="h-lg" style="margin-top:12px">Sáu cách để <em>hỏi</em></h2></div></div>
+      <div class="grid-auto">
+        <a class="way" href="tarot.html" data-reveal><div><h3>Bói Tarot</h3><p>Rút 1, 3 hoặc 5 lá cho một câu hỏi.</p></div><div class="go"><span>Rút bài</span><span>→</span></div></a>
+        <a class="way" href="cards.html" data-reveal><div><h3>Bộ bài 78 lá</h3><p>Tra ý nghĩa từng lá, xuôi và ngược.</p></div><div class="go"><span>Xem bộ bài</span><span>→</span></div></a>
+        <a class="way" href="phuong-dong.html#tuvi" data-reveal><div><h3>Tử vi đẩu số</h3><p>Lá số 12 cung từ ngày giờ sinh.</p></div><div class="go"><span>Lập lá số</span><span>→</span></div></a>
+        <a class="way" href="phuong-dong.html#batu" data-reveal><div><h3>Bát tự</h3><p>Bốn trụ, ngũ hành và thân vượng nhược.</p></div><div class="go"><span>Xem bát tự</span><span>→</span></div></a>
+        <a class="way" href="phuong-dong.html#vantrinh" data-reveal><div><h3>Vận trình 10 năm</h3><p>Đại vận hiện tại và Thập Thần.</p></div><div class="go"><span>Xem vận trình</span><span>→</span></div></a>
+        <a class="way" href="phuong-dong.html#ngaycuoi" data-reveal><div><h3>Xem ngày cưới</h3><p>Ngày đẹp trong khoảng bạn chọn.</p></div><div class="go"><span>Tìm ngày</span><span>→</span></div></a>
+      </div>
+    </section>
+
+    <section class="s" id="an-chinh">
+      <div class="sec-head" data-reveal><div><p class="eyebrow">Thư viện</p><h2 class="h-lg" style="margin-top:12px">22 lá <em>Ẩn chính</em></h2></div><a class="btn-ghost" href="cards.html">Xem cả 78 lá</a></div>
+      <div class="rail" id="rail" data-reveal></div>
+    </section>
+
+    <section class="s" id="faq">
+      <div class="sec-head" data-reveal><div><p class="eyebrow">Câu hỏi thường gặp</p><h2 class="h-lg" style="margin-top:12px">Trước khi <em>rút bài</em></h2></div></div>
+      <div style="max-width:52rem" data-reveal>
+        <details><summary>Kết quả có chính xác không?</summary><p>Tarot là công cụ để bạn nhìn lại câu hỏi từ nhiều góc. Nội dung chỉ mang tính tham khảo và giải trí, không dự đoán chắc chắn tương lai.</p></details>
+        <details><summary>Lá ngược nghĩa là xấu?</summary><p>Không hẳn. Lá ngược thường nói về năng lượng bị chặn, bị trì hoãn hoặc đang hướng vào bên trong. Mỗi lá ngược có ý nghĩa riêng trong bộ bài.</p></details>
+        <details><summary>Nên chọn mấy lá?</summary><p>Một lá cho thông điệp nhanh, ba lá cho quá khứ, hiện tại, tương lai, năm lá khi bạn muốn nhìn một tình huống nhiều chiều.</p></details>
+        <details><summary>Tôi có cần tài khoản không?</summary><p>Không. Bạn dùng được mọi tính năng khi chưa đăng nhập. Đăng nhập chỉ để lưu lịch sử trên nhiều thiết bị.</p></details>
+        <details><summary>Cảnh 3D làm máy tôi chậm?</summary><p>Bấm nút 3D trên thanh menu để tắt. Trang chuyển sang chế độ nhẹ và mọi tính năng vẫn dùng được.</p></details>
+      </div>
+    </section>
+
+    <section class="cta-band" data-reveal>
+      <h2 class="h-xl">Sẵn sàng với <em>câu hỏi</em> của bạn?</h2>
+      <div class="cta"><a class="btn" href="tarot.html">Rút bài ngay <span class="ar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="btn-ghost" href="cards.html">Xem bộ bài</a></div>
+    </section>
+  </div>
+</main>
+
+<script src="shell.js"></script>
+<script type="importmap">{ "imports": { "three": "../../src/main/resources/static/vendor/three/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+AT.cards().then((CARDS) => {
+  // ----- Dải Ẩn chính -----
+  document.getElementById('rail').innerHTML = CARDS.slice(0, 22).map((c) => `<a class="tile" href="card.html?id=${c.id}"><div class="tile-img"><img src="${AT.img(c, true)}" alt="${c.name}" loading="lazy" width="300" height="517"></div><div class="tile-meta"><span class="tile-no">${AT.roman(c.id)}</span><span class="tile-nm">${c.name}</span></div></a>`).join('');
+
+  const stage = document.getElementById('stage'), body = document.body;
+  const finfo = { no: document.getElementById('f-no'), nm: document.getElementById('f-nm'), en: document.getElementById('f-en'), kw: document.getElementById('f-kw'), go: document.getElementById('f-go') };
+  const lite = AT.lite();
+  if (lite) { addEventListener('at-lite', () => location.reload()); document.getElementById('daily').onclick = () => { const c = daily(); location.href = 'card.html?id=' + c.id; }; return; }
+  addEventListener('at-lite', () => location.reload());
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, narrow = innerWidth < 760;
+  const canvas = document.getElementById('cv');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor(0x0b0c0b);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b0c0b, 16, 30);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+  const camBase = narrow ? new THREE.Vector3(0, 14.5, 9.5) : new THREE.Vector3(0, 10.2, 8.6), camLook = new THREE.Vector3(narrow ? 0 : 1.6, 0, 0.5);
+
+  const spot = new THREE.SpotLight(0xfff0d8, 640, 40, 0.75, 0.85, 1.6);
+  spot.position.set(2, 14, 5); spot.target.position.set(2.2, 0, 0.5);
+  spot.castShadow = !narrow; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0003; spot.shadow.radius = 4;
+  scene.add(spot, spot.target, new THREE.AmbientLight(0xffffff, 0.22));
+  { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#17231d'; g.fillRect(0, 0, 512, 512);
+    const im = g.getImageData(0, 0, 512, 512); for (let i = 0; i < im.data.length; i += 4) { const n = (Math.random() - .5) * 26; im.data[i] += n; im.data[i+1] += n; im.data[i+2] += n; } g.putImageData(im, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 7); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 28), new THREE.MeshStandardMaterial({ map: t, roughness: .95 })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table); }
+
+  const D = 0.012, REST = 0.78, N = CARDS.length;
+  const geo = new THREE.BoxGeometry(1, 1.7234, D);
+  const edge = new THREE.MeshStandardMaterial({ color: 0xe6dcc4, roughness: .9 });
+  const bc = document.createElement('canvas'); bc.width = 300; bc.height = 517;
+  { const g = bc.getContext('2d'); g.fillStyle = '#1b1510'; g.fillRect(0, 0, 300, 517); g.strokeStyle = 'rgba(236,228,210,.55)'; g.lineWidth = 3; g.strokeRect(16, 16, 268, 485); g.lineWidth = 1.2; g.strokeStyle = 'rgba(236,228,210,.22)';
+    for (let r = 22; r < 130; r += 14) { g.beginPath(); g.arc(150, 258, r, 0, 7); g.stroke(); } for (let a = 0; a < 16; a++) { g.beginPath(); g.moveTo(150, 258); g.lineTo(150 + Math.cos(a * Math.PI / 8) * 120, 258 + Math.sin(a * Math.PI / 8) * 120); g.stroke(); } }
+  const backTex = new THREE.CanvasTexture(bc); backTex.colorSpace = THREE.SRGBColorSpace; backTex.anisotropy = 8;
+  const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: .65 });
+  const loader = new THREE.TextureLoader(), maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  const cards = CARDS.map((d, i) => {
+    const face = new THREE.MeshStandardMaterial({ color: 0x2a221a, roughness: .5 });
+    const mesh = new THREE.Mesh(geo, [edge, edge, edge, edge, face, backMat]); mesh.castShadow = true; mesh.receiveShadow = true;
+    const group = new THREE.Group(); group.add(mesh); scene.add(group);
+    return { i, d, mesh, group, face, loaded: false, state: 'down', flip: 0, fm: 0, dm: 0, hover: 0, bx: 0, bz: 0, ang: 0, delay: 0, order: 0 };
+  });
+  const loadFace = (c, full) => { const k = full ? 'full' : 'thumb'; if (c[k]) return; c[k] = true; loader.load(AT.img(c.d, !full), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; c.face.map = t; c.face.color.set(0xffffff); c.face.needsUpdate = true; }); };
+  function layout() {
+    const rx = narrow ? 3.4 : 4.5, rz = narrow ? 6.2 : 3.5, ga = 2.39996, cx = narrow ? 0 : 3.4, seed = Math.random() * 6;
+    [...cards].sort(() => Math.random() - .5).forEach((c, k) => { c.bx = cx + Math.cos(k * ga + seed) * Math.sqrt((k + .5) / N) * rx + (Math.random() - .5) * .5; c.bz = Math.sin(k * ga + seed) * Math.sqrt((k + .5) / N) * rz + (Math.random() - .5) * .5 + .4; c.ang = (Math.random() - .5) * 1.4; c.delay = k * .022 + .35; c.order = k; });
+  }
+  layout();
+  const pile = new THREE.Vector3(0, 9, -9); const t0 = performance.now();
+
+  let focus = null, hovered = null; const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster();
+  const pick = () => { ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(cards.map((c) => c.mesh), false)[0]; return h ? cards.find((c) => c.mesh === h.object) : null; };
+  const setNdc = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
+  canvas.addEventListener('pointermove', setNdc);
+  canvas.addEventListener('pointerleave', () => ndc.set(9, 9));
+  function setFocus(c) {
+    if (focus && focus !== c) focus.state = 'up';
+    focus = c; if (!c) { body.classList.remove('focusing'); return; }
+    c.state = 'focus'; loadFace(c, true);
+    finfo.no.textContent = AT.label(c.d); finfo.nm.textContent = c.d.name; finfo.en.textContent = c.d.en;
+    finfo.kw.innerHTML = c.d.kwUp.slice(0, 4).map((k) => '<li>' + k + '</li>').join(''); finfo.go.href = 'card.html?id=' + c.d.id;
+    body.classList.add('focusing');
+  }
+  const release = () => { if (focus) { focus.state = 'up'; focus = null; body.classList.remove('focusing'); } };
+  canvas.addEventListener('click', (e) => { setNdc(e); const c = pick(); if (focus) { const prev = focus; release(); if (c && c !== prev) setFocus(c); return; } if (c) setFocus(c); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') release(); });
+  document.getElementById('f-close').onclick = release;
+  document.getElementById('daily').onclick = () => { const c = cards[daily().id]; loadFace(c, true); setFocus(c); stage.scrollIntoView({ behavior: 'smooth' }); };
+
+  const damp = (v, t, k, dt) => v + (t - v) * (1 - Math.exp(-k * dt));
+  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const focusPos = new THREE.Vector3(narrow ? 0 : 3.2, 3.4, narrow ? 4.2 : 3.4);
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(stage); resize();
+  let visible = true; new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(stage);
+  const mouse = { x: 0, y: 0 }, sm = { x: 0, y: 0 };
+  stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width - .5; mouse.y = (e.clientY - r.top) / r.height - .5; });
+  let last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible) { last = now; return; }
+    const dt = Math.min((now - last) / 1000, .05); last = now; const t = (now - t0) / 1000;
+    sm.x = damp(sm.x, mouse.x, 3, dt); sm.y = damp(sm.y, mouse.y, 3, dt);
+    camera.position.set(camBase.x + sm.x * .8, camBase.y - sm.y * .5, camBase.z); camera.lookAt(camLook);
+    hovered = focus ? null : pick(); canvas.style.cursor = hovered ? 'pointer' : 'default'; if (hovered) loadFace(hovered, false);
+    for (const c of cards) {
+      c.dm = damp(c.dm, (reduce || t > c.delay) ? 1 : 0, reduce ? 99 : 3.2, dt);
+      const isF = c.state === 'focus'; c.fm = damp(c.fm, isF ? 1 : 0, reduce ? 99 : 4.2, dt);
+      const upT = (c.state === 'up' || isF) ? 1 : 0; c.flip = damp(c.flip, upT, reduce ? 99 : 4.6, dt); c.hover = damp(c.hover, c === hovered ? 1 : 0, 10, dt);
+      const dm = c.dm, fm = c.fm, L = THREE.MathUtils.lerp;
+      const x = L(pile.x, c.bx, dm), z = L(pile.z, c.bz, dm), y = L(pile.y, D / 2 + c.order * .0045, dm) + c.hover * .42 + Math.sin(Math.PI * Math.min(1, c.flip)) * .7 * upT;
+      c.group.position.set(L(x, focusPos.x, fm), L(y, focusPos.y, fm), L(z, focusPos.z, fm));
+      c.group.rotation.y = L(c.ang + (1 - dm) * 2.4, 0, fm);
+      c.mesh.rotation.x = L(Math.PI / 2, -Math.PI / 2, ease(Math.min(1, Math.max(0, c.flip)))) + .84 * fm - c.hover * .12;
+      c.group.scale.setScalar(L(REST, narrow ? 2.1 : 2.35, fm)); c.mesh.castShadow = fm < .04;
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+  window.__demo = { focus: (id) => { loadFace(cards[id], true); setFocus(cards[id]); }, reveal: (ids) => ids.forEach((id) => { loadFace(cards[id], false); cards[id].state = 'up'; }) };
+});
+
+function daily() { const d = new Date(), k = (d.getFullYear() * 366 + (d.getMonth() * 31 + d.getDate())) * 7; return { id: k % 78 }; }
+</script>
+</body>
+</html>

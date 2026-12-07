@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"><title>Đăng nhập · Quản trị AnhsTarot</title></head>
+<body class="ad">
+<main class="login">
+  <div class="box">
+    <div class="lgo">AnhsTarot</div>
+    <p class="sub">Đăng nhập trang quản trị</p>
+    <form class="a-card" method="post" action="/admin/login" id="f">
+      <div class="err" id="msg" role="alert" hidden></div>
+      <div class="a-field" style="margin:0"><div class="top"><label for="u">Tên đăng nhập</label></div><input class="a-input" id="u" name="username" type="text" autocomplete="username" required autofocus></div>
+      <div class="a-field" style="margin:0"><div class="top"><label for="p">Mật khẩu</label></div>
+        <div class="pw"><input class="a-input" id="p" name="password" type="password" autocomplete="current-password" required><button type="button" id="show">Hiện</button></div></div>
+      <input type="hidden" name="_csrf" id="c">
+      <button class="abtn primary" type="submit" style="min-height:44px">Đăng nhập</button>
+    </form>
+    <p class="sub" style="margin-top:18px"><a class="alink" href="/" style="color:var(--tx-3)">← Về website</a></p>
+  </div>
+</main>
+<script>
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/); document.getElementById('c').value = m ? decodeURIComponent(m[1]) : '';
+  const q = location.search, msg = document.getElementById('msg');
+  if (q.includes('error')) { msg.textContent = 'Tên đăng nhập hoặc mật khẩu chưa đúng. Vui lòng thử lại.'; msg.hidden = false; }
+  if (q.includes('locked')) { msg.textContent = 'Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.'; msg.hidden = false; }
+  document.getElementById('show').addEventListener('click', (e) => { const p = document.getElementById('p'); const on = p.type === 'password'; p.type = on ? 'text' : 'password'; e.target.textContent = on ? 'Ẩn' : 'Hiện'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnhsTarot · Demo bàn bói</title>
+<meta name="theme-color" content="#0a0908">
+<link rel="stylesheet" href="fonts.css">
+<style>
+html, body { background: #0a0908; color: #ece4d2; height: 100%; overflow: hidden; }
+:root { --fg: 236 228 210; --ink: rgb(var(--fg)); --ink-60: rgb(var(--fg) / .64); --ink-40: rgb(var(--fg) / .44); --line: rgb(var(--fg) / .14);
+  --serif: "Playfair Display", Georgia, serif; --sans: "Inter", system-ui, sans-serif; --out: cubic-bezier(.22, 1, .36, 1); }
+* { box-sizing: border-box; }
+::selection { background: rgb(var(--fg) / .22); }
+body { margin: 0; font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: manipulation; }
+.vignette { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(110% 85% at 50% 50%, transparent 50%, rgb(10 9 8 / .82)); }
+.grain { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ui { position: fixed; z-index: 5; pointer-events: none; }
+.ui a, .ui button { pointer-events: auto; }
+.top { top: 0; left: 0; right: 0; height: 84px; padding: 0 clamp(20px, 4.5vw, 72px); display: flex; align-items: center; justify-content: space-between; }
+.logo { font: 400 24px/1 var(--serif); letter-spacing: -.03em; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #14110d; font: 500 14px var(--sans); border: 0; cursor: pointer; text-decoration: none; transition: transform .2s; }
+.btn:active { transform: scale(.97); }
+.btn-glass { background: rgb(255 255 255 / .07); color: var(--ink); border: 1px solid rgb(255 255 255 / .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.actions { display: flex; gap: 10px; }
+
+.title { left: clamp(20px, 4.5vw, 72px); top: 110px; max-width: 24rem; }
+.eyebrow { font: 500 12px var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-60); margin: 0; }
+.title h1 { font: 400 clamp(34px, 4vw, 58px)/1 var(--serif); letter-spacing: -.035em; margin: 14px 0 0; }
+.title h1 em { color: var(--ink-60); }
+.title p { color: var(--ink-60); margin: 16px 0 0; font-size: 15px; }
+.title { transition: opacity .6s var(--out), transform .7s var(--out); }
+.focusing .title { opacity: 0 !important; transform: translateY(-10px); }
+
+.card-info { left: clamp(20px, 4.5vw, 72px); bottom: clamp(32px, 7vh, 72px); opacity: 0; transform: translateY(16px); transition: opacity .6s var(--out), transform .7s var(--out); }
+.focusing .card-info { opacity: 1; transform: none; }
+.ci-no { font: italic 400 18px var(--serif); color: var(--ink-60); }
+.ci-name { font: 400 clamp(40px, 5vw, 72px)/1 var(--serif); letter-spacing: -.035em; margin: 6px 0 0; }
+.ci-en { color: var(--ink-40); margin-top: 8px; }
+.hint { left: 50%; bottom: 26px; transform: translateX(-50%); font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-40); white-space: nowrap; }
+.js [data-in] { opacity: 0; }
+@media (max-width: 760px) { .title { top: 84px; } .title p { display: none; } .actions .btn-glass { display: none; } .hint { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .js [data-in] { opacity: 1; } }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<canvas id="stage"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="ui top" data-in>
+  <span class="logo">AnhsTarot</span>
+  <div class="actions">
+    <button class="btn btn-glass" id="shuffle" type="button">Xáo lại</button>
+    <button class="btn" id="draw" type="button">Rút 3 lá</button>
+  </div>
+</header>
+
+<div class="ui title" data-in>
+  <p class="eyebrow">78 lá · Rider–Waite</p>
+  <h1>Chọn một lá,<br><em>đọc lời nhắn.</em></h1>
+  <p>Rê chuột để nhấc lá lên, bấm để lật. Bấm ra ngoài để đặt lá xuống.</p>
+</div>
+
+<div class="ui card-info" aria-live="polite">
+  <div class="ci-no" id="ci-no"></div>
+  <div class="ci-name" id="ci-name"></div>
+  <div class="ci-en" id="ci-en"></div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "../src/main/resources/static/vendor/three/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const DATA = [{"id": 0, "img": "../src/main/resources/static/deck/00_Fool.jpg", "en": "The Fool", "name": "Kẻ Ngốc", "group": "Ẩn Chính"}, {"id": 1, "img": "../src/main/resources/static/deck/01_Magician.jpg", "en": "The Magician", "name": "Ảo Thuật Gia", "group": "Ẩn Chính"}, {"id": 2, "img": "../src/main/resources/static/deck/02_High_Priestess.jpg", "en": "The High Priestess", "name": "Nữ Tư Tế Tối Cao", "group": "Ẩn Chính"}, {"id": 3, "img": "../src/main/resources/static/deck/03_Empress.jpg", "en": "The Empress", "name": "Hoàng Hậu", "group": "Ẩn Chính"}, {"id": 4, "img": "../src/main/resources/static/deck/04_Emperor.jpg", "en": "The Emperor", "name": "Hoàng Đế", "group": "Ẩn Chính"}, {"id": 5, "img": "../src/main/resources/static/deck/05_Hierophant.jpg", "en": "The Hierophant", "name": "Giáo Hoàng", "group": "Ẩn Chính"}, {"id": 6, "img": "../src/main/resources/static/deck/06_Lovers.jpg", "en": "The Lovers", "name": "Cặp Tình Nhân", "group": "Ẩn Chính"}, {"id": 7, "img": "../src/main/resources/static/deck/07_Chariot.jpg", "en": "The Chariot", "name": "Cỗ Xe", "group": "Ẩn Chính"}, {"id": 8, "img": "../src/main/resources/static/deck/08_Strength.jpg", "en": "Strength", "name": "Sức Mạnh", "group": "Ẩn Chính"}, {"id": 9, "img": "../src/main/resources/static/deck/09_Hermit.jpg", "en": "The Hermit", "name": "Ẩn Sĩ", "group": "Ẩn Chính"}, {"id": 10, "img": "../src/main/resources/static/deck/10_Wheel_of_Fortune.jpg", "en": "Wheel of Fortune", "name": "Vòng Quay May Mắn", "group": "Ẩn Chính"}, {"id": 11, "img": "../src/main/resources/static/deck/11_Justice.jpg", "en": "Justice", "name": "Công Lý", "group": "Ẩn Chính"}, {"id": 12, "img": "../src/main/resources/static/deck/12_Hanged_Man.jpg", "en": "The Hanged Man", "name": "Người Treo Ngược", "group": "Ẩn Chính"}, {"id": 13, "img": "../src/main/resources/static/deck/13_Death.jpg", "en": "Death", "name": "Tử Thần", "group": "Ẩn Chính"}, {"id": 14, "img": "../src/main/resources/static/deck/14_Temperance.jpg", "en": "Temperance", "name": "Tiết Chế", "group": "Ẩn Chính"}, {"id": 15, "img": "../src/main/resources/static/deck/15_Devil.jpg", "en": "The Devil", "name": "Ác Quỷ", "group": "Ẩn Chính"}, {"id": 16, "img": "../src/main/resources/static/deck/16_Tower.jpg", "en": "The Tower", "name": "Tháp", "group": "Ẩn Chính"}, {"id": 17, "img": "../src/main/resources/static/deck/17_Star.jpg", "en": "The Star", "name": "Ngôi Sao", "group": "Ẩn Chính"}, {"id": 18, "img": "../src/main/resources/static/deck/18_Moon.jpg", "en": "The Moon", "name": "Mặt Trăng", "group": "Ẩn Chính"}, {"id": 19, "img": "../src/main/resources/static/deck/19_Sun.jpg", "en": "The Sun", "name": "Mặt Trời", "group": "Ẩn Chính"}, {"id": 20, "img": "../src/main/resources/static/deck/20_Judgement.jpg", "en": "Judgement", "name": "Phán Quyết", "group": "Ẩn Chính"}, {"id": 21, "img": "../src/main/resources/static/deck/21_World.jpg", "en": "The World", "name": "Thế Giới", "group": "Ẩn Chính"}, {"id": 22, "img": "../src/main/resources/static/deck/22_Ace_of_Wands.jpg", "en": "Ace of Wands", "name": "Át Gậy", "group": "Gậy"}, {"id": 23, "img": "../src/main/resources/static/deck/23_Two_of_Wands.jpg", "en": "Two of Wands", "name": "Hai Gậy", "group": "Gậy"}, {"id": 24, "img": "../src/main/resources/static/deck/24_Three_of_Wands.jpg", "en": "Three of Wands", "name": "Ba Gậy", "group": "Gậy"}, {"id": 25, "img": "../src/main/resources/static/deck/25_Four_of_Wands.jpg", "en": "Four of Wands", "name": "Bốn Gậy", "group": "Gậy"}, {"id": 26, "img": "../src/main/resources/static/deck/26_Five_of_Wands.jpg", "en": "Five of Wands", "name": "Năm Gậy", "group": "Gậy"}, {"id": 27, "img": "../src/main/resources/static/deck/27_Six_of_Wands.jpg", "en": "Six of Wands", "name": "Sáu Gậy", "group": "Gậy"}, {"id": 28, "img": "../src/main/resources/static/deck/28_Seven_of_Wands.jpg", "en": "Seven of Wands", "name": "Bảy Gậy", "group": "Gậy"}, {"id": 29, "img": "../src/main/resources/static/deck/29_Eight_of_Wands.jpg", "en": "Eight of Wands", "name": "Tám Gậy", "group": "Gậy"}, {"id": 30, "img": "../src/main/resources/static/deck/30_Nine_of_Wands.jpg", "en": "Nine of Wands", "name": "Chín Gậy", "group": "Gậy"}, {"id": 31, "img": "../src/main/resources/static/deck/31_Ten_of_Wands.jpg", "en": "Ten of Wands", "name": "Mười Gậy", "group": "Gậy"}, {"id": 32, "img": "../src/main/resources/static/deck/32_Page_of_Wands.jpg", "en": "Page of Wands", "name": "Trang Gậy", "group": "Gậy"}, {"id": 33, "img": "../src/main/resources/static/deck/33_Knight_of_Wands.jpg", "en": "Knight of Wands", "name": "Hiệp Sĩ Gậy", "group": "Gậy"}, {"id": 34, "img": "../src/main/resources/static/deck/34_Queen_of_Wands.jpg", "en": "Queen of Wands", "name": "Nữ Hoàng Gậy", "group": "Gậy"}, {"id": 35, "img": "../src/main/resources/static/deck/35_King_of_Wands.jpg", "en": "King of Wands", "name": "Vua Gậy", "group": "Gậy"}, {"id": 36, "img": "../src/main/resources/static/deck/36_Ace_of_Pentacles.jpg", "en": "Ace of Pentacles", "name": "Át Tiền", "group": "Tiền"}, {"id": 37, "img": "../src/main/resources/static/deck/37_Two_of_Pentacles.jpg", "en": "Two of Pentacles", "name": "Hai Tiền", "group": "Tiền"}, {"id": 38, "img": "../src/main/resources/static/deck/38_Three_of_Pentacles.jpg", "en": "Three of Pentacles", "name": "Ba Tiền", "group": "Tiền"}, {"id": 39, "img": "../src/main/resources/static/deck/39_Four_of_Pentacles.jpg", "en": "Four of Pentacles", "name": "Bốn Tiền", "group": "Tiền"}, {"id": 40, "img": "../src/main/resources/static/deck/40_Five_of_Pentacles.jpg", "en": "Five of Pentacles", "name": "Năm Tiền", "group": "Tiền"}, {"id": 41, "img": "../src/main/resources/static/deck/41_Six_of_Pentacles.jpg", "en": "Six of Pentacles", "name": "Sáu Tiền", "group": "Tiền"}, {"id": 42, "img": "../src/main/resources/static/deck/42_Seven_of_Pentacles.jpg", "en": "Seven of Pentacles", "name": "Bảy Tiền", "group": "Tiền"}, {"id": 43, "img": "../src/main/resources/static/deck/43_Eight_of_Pentacles.jpg", "en": "Eight of Pentacles", "name": "Tám Tiền", "group": "Tiền"}, {"id": 44, "img": "../src/main/resources/static/deck/44_Nine_of_Pentacles.jpg", "en": "Nine of Pentacles", "name": "Chín Tiền", "group": "Tiền"}, {"id": 45, "img": "../src/main/resources/static/deck/45_Ten_of_Pentacles.jpg", "en": "Ten of Pentacles", "name": "Mười Tiền", "group": "Tiền"}, {"id": 46, "img": "../src/main/resources/static/deck/46_Page_of_Pentacles.jpg", "en": "Page of Pentacles", "name": "Trang Tiền", "group": "Tiền"}, {"id": 47, "img": "../src/main/resources/static/deck/47_Knight_of_Pentacles.jpg", "en": "Knight of Pentacles", "name": "Hiệp Sĩ Tiền", "group": "Tiền"}, {"id": 48, "img": "../src/main/resources/static/deck/48_Queen_of_Pentacles.jpg", "en": "Queen of Pentacles", "name": "Nữ Hoàng Tiền", "group": "Tiền"}, {"id": 49, "img": "../src/main/resources/static/deck/49_King_of_Pentacles.jpg", "en": "King of Pentacles", "name": "Vua Tiền", "group": "Tiền"}, {"id": 50, "img": "../src/main/resources/static/deck/50_Ace_of_Cups.jpg", "en": "Ace of Cups", "name": "Át Cốc", "group": "Cốc"}, {"id": 51, "img": "../src/main/resources/static/deck/51_Two_of_Cups.jpg", "en": "Two of Cups", "name": "Hai Cốc", "group": "Cốc"}, {"id": 52, "img": "../src/main/resources/static/deck/52_Three_of_Cups.jpg", "en": "Three of Cups", "name": "Ba Cốc", "group": "Cốc"}, {"id": 53, "img": "../src/main/resources/static/deck/53_Four_of_Cups.jpg", "en": "Four of Cups", "name": "Bốn Cốc", "group": "Cốc"}, {"id": 54, "img": "../src/main/resources/static/deck/54_Five_of_Cups.jpg", "en": "Five of Cups", "name": "Năm Cốc", "group": "Cốc"}, {"id": 55, "img": "../src/main/resources/static/deck/55_Six_of_Cups.jpg", "en": "Six of Cups", "name": "Sáu Cốc", "group": "Cốc"}, {"id": 56, "img": "../src/main/resources/static/deck/56_Seven_of_Cups.jpg", "en": "Seven of Cups", "name": "Bảy Cốc", "group": "Cốc"}, {"id": 57, "img": "../src/main/resources/static/deck/57_Eight_of_Cups.jpg", "en": "Eight of Cups", "name": "Tám Cốc", "group": "Cốc"}, {"id": 58, "img": "../src/main/resources/static/deck/58_Nine_of_Cups.jpg", "en": "Nine of Cups", "name": "Chín Cốc", "group": "Cốc"}, {"id": 59, "img": "../src/main/resources/static/deck/59_Ten_of_Cups.jpg", "en": "Ten of Cups", "name": "Mười Cốc", "group": "Cốc"}, {"id": 60, "img": "../src/main/resources/static/deck/60_Page_of_Cups.jpg", "en": "Page of Cups", "name": "Trang Cốc", "group": "Cốc"}, {"id": 61, "img": "../src/main/resources/static/deck/61_Knight_of_Cups.jpg", "en": "Knight of Cups", "name": "Hiệp Sĩ Cốc", "group": "Cốc"}, {"id": 62, "img": "../src/main/resources/static/deck/62_Queen_of_Cups.jpg", "en": "Queen of Cups", "name": "Nữ Hoàng Cốc", "group": "Cốc"}, {"id": 63, "img": "../src/main/resources/static/deck/63_King_of_Cups.jpg", "en": "King of Cups", "name": "Vua Cốc", "group": "Cốc"}, {"id": 64, "img": "../src/main/resources/static/deck/64_Ace_of_Swords.jpg", "en": "Ace of Swords", "name": "Át Kiếm", "group": "Kiếm"}, {"id": 65, "img": "../src/main/resources/static/deck/65_Two_of_Swords.jpg", "en": "Two of Swords", "name": "Hai Kiếm", "group": "Kiếm"}, {"id": 66, "img": "../src/main/resources/static/deck/66_Three_of_Swords.jpg", "en": "Three of Swords", "name": "Ba Kiếm", "group": "Kiếm"}, {"id": 67, "img": "../src/main/resources/static/deck/67_Four_of_Swords.jpg", "en": "Four of Swords", "name": "Bốn Kiếm", "group": "Kiếm"}, {"id": 68, "img": "../src/main/resources/static/deck/68_Five_of_Swords.jpg", "en": "Five of Swords", "name": "Năm Kiếm", "group": "Kiếm"}, {"id": 69, "img": "../src/main/resources/static/deck/69_Six_of_Swords.jpg", "en": "Six of Swords", "name": "Sáu Kiếm", "group": "Kiếm"}, {"id": 70, "img": "../src/main/resources/static/deck/70_Seven_of_Swords.jpg", "en": "Seven of Swords", "name": "Bảy Kiếm", "group": "Kiếm"}, {"id": 71, "img": "../src/main/resources/static/deck/71_Eight_of_Swords.jpg", "en": "Eight of Swords", "name": "Tám Kiếm", "group": "Kiếm"}, {"id": 72, "img": "../src/main/resources/static/deck/72_Nine_of_Swords.jpg", "en": "Nine of Swords", "name": "Chín Kiếm", "group": "Kiếm"}, {"id": 73, "img": "../src/main/resources/static/deck/73_Ten_of_Swords.jpg", "en": "Ten of Swords", "name": "Mười Kiếm", "group": "Kiếm"}, {"id": 74, "img": "../src/main/resources/static/deck/74_Page_of_Swords.jpg", "en": "Page of Swords", "name": "Trang Kiếm", "group": "Kiếm"}, {"id": 75, "img": "../src/main/resources/static/deck/75_Knight_of_Swords.jpg", "en": "Knight of Swords", "name": "Hiệp Sĩ Kiếm", "group": "Kiếm"}, {"id": 76, "img": "../src/main/resources/static/deck/76_Queen_of_Swords.jpg", "en": "Queen of Swords", "name": "Nữ Hoàng Kiếm", "group": "Kiếm"}, {"id": 77, "img": "../src/main/resources/static/deck/77_King_of_Swords.jpg", "en": "King of Swords", "name": "Vua Kiếm", "group": "Kiếm"}];
+const N = DATA.length;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = innerWidth < 760;
+const roman = ["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x0a0908);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0a0908, 16, 30);
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+const camBase = narrow ? new THREE.Vector3(0, 14, 9.5) : new THREE.Vector3(0, 10.2, 8.6);
+const camLook = new THREE.Vector3(0, 0, narrow ? 0 : 0.5);
+
+// ---------- Ánh sáng: một đèn rọi từ trên + 2 ngọn nến ----------
+const spot = new THREE.SpotLight(0xfff0d8, 640, 40, 0.75, 0.85, 1.6);
+spot.position.set(2, 14, 5); spot.target.position.set(2.2, 0, 0.5);
+spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0003; spot.shadow.radius = 4;
+scene.add(spot, spot.target, new THREE.AmbientLight(0xffffff, 0.22));
+const candles = [[-7.4, 4.2], [7.6, 3.8]].map(([x, z]) => {
+  const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.7, 20), new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: .7 }));
+  wax.position.set(x, 0.35, z);
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+  flame.scale.set(1, 1.7, 1); flame.position.set(x, 0.82, z);
+  const light = new THREE.PointLight(0xffb870, 18, 9, 1.8); light.position.set(x, 1.0, z);
+  scene.add(wax, flame, light);
+  return light;
+});
+
+// ---------- Mặt bàn: vải sẫm có hạt ----------
+{ const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#17231d'; g.fillRect(0, 0, 512, 512);
+  const img = g.getImageData(0, 0, 512, 512);
+  for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - .5) * 26; img.data[i] += n; img.data[i+1] += n; img.data[i+2] += n; }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 7); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 28), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+  table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table); }
+
+// ---------- Lá bài ----------
+const W = 1, H = 1.7234, D = 0.012, REST = 0.78;
+const geo = new THREE.BoxGeometry(W, H, D);
+const edge = new THREE.MeshStandardMaterial({ color: 0xe6dcc4, roughness: 0.9 });
+const bc = document.createElement('canvas'); bc.width = 300; bc.height = 517;
+{ const g = bc.getContext('2d'); g.fillStyle = '#1b1510'; g.fillRect(0, 0, 300, 517);
+  g.strokeStyle = 'rgba(236,228,210,.55)'; g.lineWidth = 3; g.strokeRect(16, 16, 268, 485);
+  g.lineWidth = 1.2; g.strokeStyle = 'rgba(236,228,210,.22)';
+  for (let r = 22; r < 130; r += 14) { g.beginPath(); g.arc(150, 258, r, 0, 7); g.stroke(); }
+  for (let a = 0; a < 16; a++) { g.beginPath(); g.moveTo(150, 258); g.lineTo(150 + Math.cos(a * Math.PI / 8) * 120, 258 + Math.sin(a * Math.PI / 8) * 120); g.stroke(); } }
+const backTex = new THREE.CanvasTexture(bc); backTex.colorSpace = THREE.SRGBColorSpace; backTex.anisotropy = 8;
+const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.65 });
+const loader = new THREE.TextureLoader(); const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+const cards = DATA.map((d, i) => {
+  const face = new THREE.MeshStandardMaterial({ color: 0x2a221a, roughness: 0.5 });
+  // BoxGeometry: +z là mặt bài. Khi nằm úp (rotation.x = +π/2) mặt bài hướng xuống bàn, lưng bài hướng lên.
+  const mesh = new THREE.Mesh(geo, [edge, edge, edge, edge, face, backMat]);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  const group = new THREE.Group(); group.add(mesh); scene.add(group);
+  const c = { i, d, mesh, group, face, loaded: false, state: 'down',
+    flip: 0, fm: 0, dm: 0, hover: 0, bx: 0, bz: 0, ang: 0, delay: 0 };
+  return c;
+});
+function loadFace(c) {
+  if (c.loaded) return; c.loaded = true;
+  loader.load(c.d.img, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; c.face.map = t; c.face.color.set(0xffffff); c.face.needsUpdate = true; });
+}
+
+// Rải bài kiểu hoa hướng dương (golden angle): trông tự nhiên nhưng không chồng quá nhiều
+function layout(seed) {
+  const rx = narrow ? 3.4 : 5.4, rz = narrow ? 6.2 : 3.7, ga = 2.39996, cx = narrow ? 0 : 2.3;
+  const order = [...cards].sort(() => Math.random() - .5);
+  order.forEach((c, k) => {
+    const r = Math.sqrt((k + 0.5) / N), th = k * ga + seed;
+    c.bx = cx + Math.cos(th) * r * rx + (Math.random() - .5) * .5;
+    c.bz = Math.sin(th) * r * rz + (Math.random() - .5) * .5 + 0.4;
+    c.ang = (Math.random() - .5) * 1.4;
+    c.delay = k * 0.022 + 0.35;
+    c.order = k;
+  });
+}
+layout(Math.random() * 6);
+
+const pile = new THREE.Vector3(0, 9, -9);
+let t0 = performance.now();
+function redeal() { layout(Math.random() * 6); cards.forEach((c) => { c.state = 'down'; c.dm = 0; c.fm = 0; c.flip = 0; }); focus = null; document.body.classList.remove('focusing'); t0 = performance.now(); }
+
+// ---------- Tương tác ----------
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(9, 9);
+let hovered = null, focus = null;
+function pick() {
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(cards.map((c) => c.mesh), false)[0];
+  return hit ? cards.find((c) => c.mesh === hit.object) : null;
+}
+addEventListener('pointermove', (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; });
+const mouse = { x: 0, y: 0 }, sm = { x: 0, y: 0 };
+const noEl = document.getElementById('ci-no'), nameEl = document.getElementById('ci-name'), enEl = document.getElementById('ci-en');
+function setFocus(c) {
+  if (focus && focus !== c) focus.state = 'up';
+  focus = c;
+  if (c) { c.state = 'focus'; loadFace(c); noEl.textContent = c.d.id < 22 ? roman[c.d.id] + ' · Ẩn chính' : c.d.group; nameEl.textContent = c.d.name; enEl.textContent = c.d.en; }
+  document.body.classList.toggle('focusing', !!c);
+}
+canvas.addEventListener('click', (e) => {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (focus) { const c = pick(); focus.state = 'up'; const prev = focus; focus = null; document.body.classList.remove('focusing'); if (c && c !== prev) setFocus(c); return; }
+  const c = pick(); if (c) setFocus(c);
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && focus) { focus.state = 'up'; focus = null; document.body.classList.remove('focusing'); } });
+document.getElementById('shuffle').addEventListener('click', redeal);
+document.getElementById('draw').addEventListener('click', () => {
+  if (focus) { focus.state = 'up'; focus = null; document.body.classList.remove('focusing'); }
+  const down = cards.filter((c) => c.state === 'down').sort(() => Math.random() - .5).slice(0, 3);
+  down.forEach((c, k) => { loadFace(c); setTimeout(() => { c.state = 'up'; if (k === 2) setFocus(c); }, k * 450); });
+});
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = narrow ? 46 : 34; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// ---------- Vòng lặp ----------
+const damp = (v, t, k, dt) => v + (t - v) * (1 - Math.exp(-k * dt));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const focusPos = new THREE.Vector3(narrow ? 0 : 2.4, 3.4, narrow ? 4.2 : 3.4);
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  const t = (now - t0) / 1000;
+  sm.x = damp(sm.x, mouse.x, 3, dt); sm.y = damp(sm.y, mouse.y, 3, dt);
+  camera.position.set(camBase.x + sm.x * 0.8, camBase.y - sm.y * 0.5, camBase.z);
+  camera.lookAt(camLook);
+
+  hovered = focus ? null : pick();
+  canvas.style.cursor = hovered ? 'pointer' : 'default';
+  if (hovered) loadFace(hovered);
+
+  for (const c of cards) {
+    const dealt = reduce || t > c.delay;
+    c.dm = damp(c.dm, dealt ? 1 : 0, reduce ? 99 : 3.2, dt);
+    const isFocus = c.state === 'focus';
+    c.fm = damp(c.fm, isFocus ? 1 : 0, reduce ? 99 : 4.2, dt);
+    const upT = (c.state === 'up' || isFocus) ? 1 : 0;
+    c.flip = damp(c.flip, upT, reduce ? 99 : 4.6, dt);
+    c.hover = damp(c.hover, c === hovered ? 1 : 0, 10, dt);
+
+    const dm = c.dm, fm = c.fm;
+    const x = THREE.MathUtils.lerp(pile.x, c.bx, dm), z = THREE.MathUtils.lerp(pile.z, c.bz, dm);
+    const stack = c.order * 0.0045;                                   // chồng nhẹ để không chập mặt
+    let y = THREE.MathUtils.lerp(pile.y, D / 2 + stack, dm) + c.hover * 0.42 + Math.sin(Math.PI * Math.min(1, c.flip)) * 0.7 * (upT ? 1 : 0.0) ;
+    c.group.position.set(THREE.MathUtils.lerp(x, focusPos.x, fm), THREE.MathUtils.lerp(y, focusPos.y, fm), THREE.MathUtils.lerp(z, focusPos.z, fm));
+    c.group.rotation.y = THREE.MathUtils.lerp(c.ang + (1 - dm) * 2.4, 0, fm);
+    const fl = ease(Math.min(1, Math.max(0, c.flip)));
+    c.mesh.rotation.x = THREE.MathUtils.lerp(Math.PI / 2, -Math.PI / 2, fl) + 0.84 * fm - c.hover * 0.12;
+    c.group.scale.setScalar(THREE.MathUtils.lerp(REST, narrow ? 2.1 : 2.35, fm));
+    c.mesh.castShadow = fm < 0.04;   // lá đang phóng to không đổ bóng xuống bàn
+  }
+
+  if (!reduce) candles.forEach((l, k) => { l.intensity = 17 + Math.sin(now * 0.011 + k * 2) * 2.2 + Math.sin(now * 0.027 + k) * 1.2; });
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- Vào trang ----------
+document.querySelectorAll('[data-in]').forEach((el, i) => {
+  if (reduce) { el.style.opacity = 1; return; }
+  el.animate([{ opacity: 0, transform: el.classList.contains('hint') ? 'translate(-50%, 18px)' : 'translateY(18px)', filter: 'blur(10px)' }, { opacity: 1, transform: el.classList.contains('hint') ? 'translateX(-50%)' : 'none', filter: 'blur(0)' }],
+    { duration: 900, delay: 300 + i * 140, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+});
+setTimeout(() => document.querySelectorAll('[data-in]').forEach((el) => { if (getComputedStyle(el).opacity === '0') el.style.opacity = 1; }), 3000);
+
+window.__demo = {
+  reveal: (ids) => ids.forEach((id) => { const c = cards[id]; loadFace(c); c.state = 'up'; }),
+  focus: (id) => setFocus(cards[id]),
+};
+</script>
+</body>
+</html>
